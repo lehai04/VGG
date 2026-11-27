@@ -5079,8 +5079,15 @@
   }
 }
 
-body:has(.admissions-reference) :is(.facebook-float, .apply-now-float, .zalo-float) {
-  display: none;
+/* Leave room for the admissions action bar below the shared floating links. */
+@media (max-width: 600px) {
+  body:has(.admissions-reference) :is(.facebook-float, .zalo-float) {
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.admissions-reference) .apply-now-float {
+    bottom: calc(162px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Keep accordion numbers intact at narrow widths. */
