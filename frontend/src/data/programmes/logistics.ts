@@ -509,7 +509,7 @@ export const logisticsProgramme: Programme = {
   title: "Logistics và Quản lý chuỗi cung ứng",
   englishTitle: "Master of Logistics and Supply Chain Management",
   degree: "Thạc sĩ",
-  field: "Kinh doanh & Quản lý",
+  field: "Kỹ thuật, Môi trường & Công nghệ",
   orientation: "Ứng dụng",
   credits: 60,
   duration: "18–24 tháng",
