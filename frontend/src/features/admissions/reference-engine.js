@@ -3483,6 +3483,8 @@ export function initializeAdmissions(root, editorial = null, catalogue = []) {
     state.showAll = false;
     state.process = 0;
     const master = degree === "master";
+    const eventCard = $("#the-next-move-promo");
+    if (eventCard) eventCard.hidden = !master;
     $$("[data-degree]").forEach((b) => {
       const active = b.dataset.degree === degree;
       b.setAttribute("aria-selected", String(active));

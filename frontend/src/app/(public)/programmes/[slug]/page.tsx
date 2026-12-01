@@ -7,6 +7,7 @@ import { websiteLayout,websiteProgrammes } from '@/lib/website-content';
 import { requestLanguage, requestProgrammeCopy } from "@/i18n/request-copy";
 import { websiteCopy } from "@/i18n/website-copy";
 import { ProgrammeCopyProvider } from "@/i18n/components/WebsiteCopy";
+import { nextMoveOpen } from "@/features/admissions/the-next-move/NextMovePromo";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -46,7 +47,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     ]);
     return (
       <ProgrammeCopyProvider dictionary={dictionary}>
-        <ProgrammeDetailPage key={programme.id} layout={layout} programme={programme} />
+        <ProgrammeDetailPage key={programme.id} layout={layout} programme={programme} nextMoveActive={nextMoveOpen()} />
       </ProgrammeCopyProvider>
     );
   }

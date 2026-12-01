@@ -4,6 +4,7 @@ import { useLocale } from "@/i18n/components/LocaleProvider";
 import { useWebsiteCopy } from "@/i18n/components/WebsiteCopy";
 import { translateAdmissions } from "./translate-reference";
 import { SiteHeader } from "@/shared/components/layout/SiteHeader";
+import { nextMovePromoHtml } from "./the-next-move/NextMovePromo";
 import content from "./reference-content.json";
 import type editorialContent from "./editorial-content.json";
 import { initializeAdmissions } from "./reference-engine";
@@ -20,15 +21,18 @@ export function AdmissionsReference({
   editorial,
   layout,
   programmeOptions,
+  nextMoveActive = false,
 }: {
   html?: string;
   editorial?: typeof editorialContent;
   layout?: ContentComposition;
   programmeOptions?: Array<{ id: string; title: string; degree: string; tuition?: string; sourceTitle?: string }>;
+  nextMoveActive?: boolean;
 }) {
   const { locale } = useLocale();
   const t = useWebsiteCopy();
   const bannerHtml = html
+    .replace('</div></div></div><div class="wrap notice-documents">', `</div>${nextMoveActive ? nextMovePromoHtml(locale) : ""}</div></div><div class="wrap notice-documents">`)
     .replace(/(<a href="#hoc-phi-hoc-bong">[^<]*<\/a>)/, `$1<a href="#dang-ky-bo-sung-kien-thuc">${knowledgeSectionTitle(locale)}</a>`)
     .replace('<section id="ho-so-du-tuyen"', `${knowledgeRegistrationSection(locale)}<section id="ho-so-du-tuyen"`)
     .replace('<h3 class="fee-program-name" id="fee-program-name"></h3>', `<h3 class="fee-program-name" id="fee-program-name"></h3><a id="fee-program-detail" class="text-link" href="/${locale}/programmes/quan-tri-kinh-doanh">Xem chi tiết ngành Quản trị kinh doanh →</a>`)

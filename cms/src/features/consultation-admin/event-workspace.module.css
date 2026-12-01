@@ -1,0 +1,304 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 18px 24px;
+}
+.filters label,
+.edit label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.filters label {
+  flex: 1 1 160px;
+}
+.filters input,
+.filters select,
+.edit select,
+.edit textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #dce3ee;
+  border-radius: 9px;
+  background: white;
+  color: #192342;
+  font: inherit;
+}
+.edit {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: 28px;
+  border-left: 1px solid var(--knowledge-line);
+  background: #f8f9fb;
+}
+.edit button {
+  justify-self: start;
+}
+.edit textarea {
+  resize: vertical;
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+.detail {
+  margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid var(--knowledge-line);
+  border-radius: 12px;
+  background: #fff;
+}
+.detail dd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.profileHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 28px 32px;
+  border-bottom: 1px solid var(--knowledge-line);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.identity > div {
+  min-width: 0;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: #f4e9ed;
+  color: var(--knowledge-red);
+  font-size: 20px;
+  font-weight: 600;
+}
+.detail .profileLabel,
+.detail .registeredAt {
+  color: var(--knowledge-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.detail .identity h2 {
+  margin: 4px 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.identity h2:focus-visible {
+  outline: 2px solid var(--knowledge-red);
+  outline-offset: 4px;
+}
+.statusBadge {
+  padding: 6px 12px;
+  border: 1px solid var(--knowledge-line);
+  border-radius: 6px;
+  background: #f5f6f9;
+  font-size: 13px;
+  font-weight: 600;
+}
+.detailColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+}
+.profileContent {
+  min-width: 0;
+  padding: 4px 32px 24px;
+}
+.infoSection {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--knowledge-line);
+}
+.detail h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.contactLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 16px;
+}
+.contactLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--knowledge-ink);
+  font-size: 14px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.contactLinks svg {
+  flex-shrink: 0;
+  color: var(--knowledge-muted);
+  stroke-width: 1.5;
+}
+.contactLinks a:hover {
+  color: var(--knowledge-red);
+  text-decoration: underline;
+}
+.contactLinks a:focus-visible {
+  outline: 2px solid var(--knowledge-red);
+  outline-offset: 4px;
+}
+.detail .alumni {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--knowledge-muted);
+}
+.infoRows {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 0;
+}
+.infoRows > div {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.infoRows dt {
+  color: var(--knowledge-muted);
+}
+.infoRows dd {
+  margin: 0;
+  font-weight: 500;
+}
+.detail .question {
+  margin-top: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.consent {
+  padding-top: 20px;
+  font-size: 12px;
+  color: var(--knowledge-muted);
+}
+.consent summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.consent p {
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.editHeading p {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--knowledge-muted);
+  line-height: 1.6;
+}
+.edit label {
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.edit select,
+.edit textarea {
+  border-radius: 6px;
+  border-color: #cbd3df;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.edit textarea {
+  min-height: 180px;
+}
+.edit textarea::placeholder {
+  color: #68758a;
+}
+.edit select:focus-visible,
+.edit textarea:focus-visible {
+  outline: 2px solid var(--knowledge-red);
+  outline-offset: 2px;
+}
+.detail .fieldHelp {
+  margin-top: -12px;
+  font-size: 12px;
+  color: var(--knowledge-muted);
+  line-height: 1.6;
+}
+.editFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--knowledge-line);
+}
+.editFooter span {
+  font-size: 12px;
+  color: var(--knowledge-muted);
+}
+@media (max-width: 1050px) {
+  .detailColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .edit {
+    border-left: 0;
+    border-top: 1px solid var(--knowledge-line);
+  }
+}
+@media (max-width: 600px) {
+  .profileHeader,
+  .profileContent,
+  .edit {
+    padding: 20px;
+  }
+  .profileContent {
+    padding-top: 0;
+  }
+  .profileHeader {
+    align-items: flex-start;
+  }
+  .avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+  .identity {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .detail .identity h2 {
+    font-size: 20px;
+  }
+  .infoRows > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .contactLinks {
+    flex-direction: column;
+  }
+  .editFooter button {
+    width: 100%;
+  }
+}

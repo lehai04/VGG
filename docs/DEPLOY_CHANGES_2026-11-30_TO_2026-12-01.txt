@@ -1,0 +1,83 @@
+BẢN CHANGE / NỘI DUNG DEPLOY VGG — 01/12/2026
+Phạm vi: Info Session tuyển sinh Thạc sĩ Đợt 1/2027, tổng hợp thay đổi từ 30/11 đến 01/12/2026. Phiên bản: commit cập nhật Info Session đi kèm tài liệu này trên nhánh main, so với nền fe01ed6. Chưa triển khai production.
+
+Nội dung
+* Website — trang đăng ký Info Session
+- Bổ sung trang /vi/admissions/the-next-move cho chuỗi tư vấn trực tuyến The Next Move, phục vụ kỳ tuyển sinh Thạc sĩ Đợt 1/2027.
+- Hiển thị ba buổi ngày 06, 13 và 20/12/2026, Chủ nhật, 13:30–15:00 giờ Việt Nam. Mỗi buổi có nhóm ngành và nội dung riêng; lịch và danh mục ngành dùng chung với backend và CMS.
+- Form tiếp nhận họ tên, email, điện thoại, thông tin cựu sinh viên Văn Lang, ngành quan tâm, buổi tham dự, tình trạng hồ sơ, câu hỏi gửi trước và đồng ý sử dụng thông tin.
+- Gợi ý buổi phù hợp theo ngành. Hỗ trợ chọn sẵn ngành qua tham số programme trên URL và đăng ký nhiều buổi còn mở.
+- Chỉ hiển thị gửi thành công khi API xác nhận đã tiếp nhận. Nếu gửi lỗi hoặc hết thời gian chờ, báo lỗi và giữ thông tin để người dùng thử lại.
+- Mỗi buổi đóng đăng ký lúc 15:00 trong ngày tổ chức. Sau buổi cuối, form chuyển sang thông báo sự kiện đã kết thúc.
+- Bổ sung hình ảnh phục vụ trang sự kiện và đường dẫn sự kiện trong sitemap.
+
+* Website — vị trí và giao diện thẻ tư vấn
+- Gỡ khối quảng bá độc lập khỏi trang chủ.
+- Trên trang tuyển sinh, chuyển thẻ tư vấn vào mục “Thông báo và lịch tuyển sinh”, ngay dưới thẻ “Tuyển sinh Thạc sĩ 2027”; bỏ vị trí chen giữa banner và thanh điều hướng.
+- Dùng tiêu đề chính “Tư vấn trực tuyến tuyển sinh Thạc sĩ 2027”; “The Next Move” là tên phụ. Lịch, giờ và hình thức tham dự nằm cùng nhóm thông tin.
+- Đổi nền thẻ sang xanh đậm, tiêu đề trắng, thông tin phụ màu sáng và nút “Đăng ký tham dự” màu đỏ Văn Lang.
+- Thẻ trên trang tuyển sinh chỉ hiện khi đang xem bậc Thạc sĩ và sự kiện còn hạn đăng ký; ẩn khi chuyển sang Tiến sĩ.
+- Bổ sung liên kết tư vấn ở trang chi tiết chương trình Thạc sĩ; truyền ngành đang xem sang form đăng ký. Khối quảng bá ẩn sau hạn cuối của sự kiện.
+- Điện thoại chuyển thẻ tư vấn sang bố cục dọc, nút đăng ký rộng theo thẻ, nội dung không tràn ngang.
+
+* Backend — tiếp nhận và quản lý đăng ký
+- Bổ sung bảng event_registrations và API tiếp nhận /api/public/event-registrations; website gửi qua proxy /api/event-registrations.
+- Kiểm tra dữ liệu cá nhân, ngành, buổi còn mở và xác nhận đồng ý sử dụng thông tin. Lưu trạng thái xử lý, ghi chú, thời điểm đăng ký, thời điểm và phiên bản đồng ý.
+- Dùng mã requestId để xử lý gửi lại, tránh tạo bản ghi trùng cho cùng một yêu cầu. Từ chối dùng lại mã với nội dung khác.
+- Giới hạn kích thước yêu cầu, tần suất gửi và kiểm tra nguồn yêu cầu tại proxy website.
+- Bổ sung API quản trị danh sách, chi tiết và cập nhật trạng thái/ghi chú trong phạm vi xác thực CMS và quyền quản lý nội dung hiện có.
+- UTM vẫn được tiếp nhận và lưu khi có trên URL; chỉ bỏ các ô UTM khỏi giao diện chi tiết CMS theo yêu cầu.
+
+* CMS — Sự kiện
+- Thêm mục /admin/event-registrations, đặt sau “Bổ sung kiến thức”. Đổi nhãn “The Next Move” thành “Sự kiện” tại menu, tiêu đề trang, nhãn hồ sơ, tên sheet và file Excel xuất ra.
+- Danh sách hỗ trợ tìm họ tên/email/điện thoại, lọc ngành, buổi tham dự, trạng thái, phân trang và tải lại dữ liệu.
+- Xuất Excel toàn bộ kết quả theo bộ lọc, gồm họ tên, liên hệ, ngành, buổi tham dự, trạng thái và ngày đăng ký.
+- Thiết kế lại chi tiết hồ sơ: phần đầu có tên, chữ viết tắt, ngày đăng ký và nhãn trạng thái; nội dung chia nhóm liên hệ, nguyện vọng/buổi tham dự và câu hỏi gửi trước.
+- Trên màn hình rộng, chia hai cột: thông tin người đăng ký bên trái; trạng thái xử lý và ghi chú nội bộ bên phải. Màn hình nhỏ chuyển về một cột.
+- Email và điện thoại có liên kết liên hệ. Xác nhận sử dụng thông tin được thu gọn, mở khi cần xem; không hiển thị chuỗi phiên bản kỹ thuật trong phần thông tin chính.
+- Bỏ các ô utm_source, utm_medium, utm_campaign và utm_content khỏi chi tiết hồ sơ.
+- Bổ sung chỉ dẫn ghi chú chỉ dùng trong CMS, thông báo có thay đổi chưa lưu; nút “Lưu thay đổi” chỉ bật khi có chỉnh sửa và không đang lưu.
+
+Triển khai
+- Chốt commit phát hành gồm đầy đủ mã nguồn, migration và ảnh sự kiện. Sao lưu PostgreSQL và giữ cấu hình môi trường của máy chủ.
+- Cài dependencies theo lockfile bằng npm ci nếu triển khai từ mã nguồn; với Docker Compose, build các image từ cùng revision.
+- Chạy npm run db:deploy hoặc service migrate theo quy trình hiện có để áp dụng migration 20261130050000_event_registrations. Migration tạo bảng event_registrations cùng unique index request_id và index phục vụ lọc/danh sách.
+- Hoàn tất migration trước khi khởi động bản backend mới. Nếu bỏ qua bước này, mục Sự kiện trong CMS sẽ báo lỗi tải danh sách.
+- Build và khởi động lại backend, frontend và CMS đồng bộ. Không chạy seed ghi đè dữ liệu và không sao chép tài khoản/mật khẩu kiểm thử local sang máy chủ.
+- Giữ BACKEND_INTERNAL_URL trỏ tới backend nội bộ; PUBLIC_APP_URL khớp origin website; CMS_APP_URL ở backend và CMS phải khớp origin CMS thực tế. NEXT_PUBLIC_WEBSITE_URL của CMS phải trỏ đúng website để nút “Xem form” mở đúng trang.
+- Đóng gói frontend/public/images/the-next-move/ cùng website. Lịch và danh mục ngành lấy từ backend/src/modules/events/next-move.json.
+- Cổng 3002 và kết nối database tạm là cấu hình phục vụ local; máy chủ dùng cấu hình mạng nội bộ và tên miền của môi trường triển khai.
+- Sau triển khai, kiểm tra gửi form → CMS nhận đăng ký → xem chi tiết → cập nhật trạng thái/ghi chú → xuất Excel theo bộ lọc; kiểm tra bậc Tiến sĩ không hiện thẻ tư vấn Thạc sĩ và buổi hết hạn không nhận đăng ký mới.
+- Hệ thống chưa tự gửi email hoặc thông tin tham dự; cán bộ tiếp nhận và xử lý từ CMS.
+
+File đã sửa / bổ sung trong phạm vi Info Session
+- backend/prisma/migrations/20261130050000_event_registrations/migration.sql
+- backend/prisma/schema.prisma
+- backend/src/app.ts
+- backend/src/modules/cms/cms.routes.ts
+- backend/src/modules/events/admin.ts
+- backend/src/modules/events/next-move.json
+- backend/src/modules/events/public.ts
+- backend/tests/event-registration.test.mjs
+- cms/src/app/admin/[...section]/page.tsx
+- cms/src/app/api/admin/[...path]/route.ts
+- cms/src/features/consultation-admin/CmsWorkspace.tsx
+- cms/src/features/consultation-admin/EventWorkspace.tsx
+- cms/src/features/consultation-admin/event-workspace.module.css
+- frontend/src/app/(public)/admissions/page.tsx
+- frontend/src/app/(public)/admissions/the-next-move/page.tsx
+- frontend/src/app/(public)/programmes/[slug]/page.tsx
+- frontend/src/app/api/event-registrations/route.ts
+- frontend/src/app/sitemap.ts
+- frontend/src/features/admissions/AdmissionsReference.tsx
+- frontend/src/features/admissions/reference-engine.js
+- frontend/src/features/admissions/the-next-move/NextMoveForm.tsx
+- frontend/src/features/admissions/the-next-move/NextMovePromo.tsx
+- frontend/src/features/admissions/the-next-move/next-move-promo.css
+- frontend/src/features/admissions/the-next-move/next-move.module.css
+- frontend/src/features/programmes/components/ProgrammeDetailPage.tsx
+- frontend/public/images/the-next-move/campus.webp
+- frontend/public/images/the-next-move/community.webp
+- frontend/tests/event-registration-proxy.test.mjs
+- HANDOVER.md
+- docs/DEPLOY_CHANGES_2026-11-30_TO_2026-12-01.txt

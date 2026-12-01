@@ -248,3 +248,28 @@ model KnowledgeAttachment {
   @@unique([registrationId, field])
   @@map("knowledge_attachments")
 }
+
+model EventRegistration {
+  id             String             @id @default(uuid())
+  requestId      String             @unique @map("request_id") @db.Uuid
+  payloadHash    String             @map("payload_hash") @db.VarChar(64)
+  eventId        String             @map("event_id") @db.VarChar(120)
+  fullName       String             @map("full_name") @db.VarChar(120)
+  email          String             @db.VarChar(254)
+  phone          String             @db.VarChar(30)
+  isVluAlumnus   Boolean            @map("is_vlu_alumnus")
+  programme      String             @db.VarChar(190)
+  sessionIds     String[]           @map("session_ids")
+  applicationStage String?          @map("application_stage") @db.VarChar(50)
+  question       String?            @db.VarChar(500)
+  consentVersion String             @map("consent_version") @db.VarChar(120)
+  consentAt      DateTime           @default(now()) @map("consent_at")
+  attribution    Json
+  status         ConsultationStatus @default(NEW)
+  notes          String             @default("") @db.VarChar(3000)
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  @@index([eventId, status, createdAt])
+  @@map("event_registrations")
+}

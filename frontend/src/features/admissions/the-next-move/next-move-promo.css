@@ -1,0 +1,222 @@
+/* Compact admissions event; follows the intake card in the same content column. */
+.admissions-reference .admissions-event {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 16px;
+  padding: 24px 28px;
+  border: 1px solid var(--navy);
+  border-radius: 8px;
+  background: var(--navy);
+  color: #fff;
+}
+.admissions-reference .admissions-event[hidden] { display: none; }
+.admissions-reference .admissions-event__copy { min-width: 0; }
+.admissions-reference .admissions-event__name {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #c9d0e0;
+}
+.admissions-reference .admissions-event__title {
+  margin: 0;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.admissions-reference .admissions-event__schedule {
+  margin: 8px 0 0;
+  color: #dce1ec;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.admissions-reference .admissions-event__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 12px;
+  min-height: 44px;
+  padding: 12px 20px;
+  border-radius: 6px;
+  background: var(--red);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.admissions-reference .admissions-event__action svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.admissions-reference .admissions-event__action:hover { background: var(--red-dark); }
+.admissions-reference .admissions-event__action:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+@media (max-width: 680px) {
+  .admissions-reference .admissions-event {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    padding: 20px;
+  }
+  .admissions-reference .admissions-event__title { font-size: 18px; }
+}
+
+/* The admissions template reverts all descendants. Keep these selectors more
+   specific than its reset so React and HTML-engine banners render alike. */
+.vgg-event-promo.vgg-event-promo {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(280px, 1fr) auto;
+  align-items: center;
+  gap: 32px;
+  width: min(1180px, calc(100% - 64px));
+  margin: 32px auto;
+  padding: 28px 32px;
+  background: #fff;
+  border: 1px solid #dedfe5;
+  border-radius: 8px;
+  color: #192342;
+  font-family: var(--font-sans, "Segoe UI", sans-serif);
+  line-height: 1.4;
+  text-align: left;
+}
+.vgg-event-promo.vgg-event-promo :where(*) {
+  box-sizing: border-box;
+  margin: 0;
+  font-family: inherit;
+}
+.vgg-event-promo .vgg-event-promo__intro {
+  display: grid;
+  gap: 4px;
+}
+.vgg-event-promo .vgg-event-promo__label {
+  display: block;
+  color: #596174;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.vgg-event-promo .vgg-event-promo__title {
+  display: block;
+  color: #192342;
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+}
+.vgg-event-promo .vgg-event-promo__schedule {
+  display: grid;
+  gap: 8px;
+  padding-left: 32px;
+  border-left: 1px solid #dedfe5;
+}
+.vgg-event-promo .vgg-event-promo__dates {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  color: #192342;
+  font-variant-numeric: tabular-nums;
+}
+.vgg-event-promo .vgg-event-promo__dates time {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  line-height: 1;
+}
+.vgg-event-promo .vgg-event-promo__dates b {
+  font-size: 26px;
+  font-weight: 650;
+  color: #192342;
+}
+.vgg-event-promo .vgg-event-promo__dates time span,
+.vgg-event-promo .vgg-event-promo__year {
+  font-size: 13px;
+  color: #687083;
+  font-weight: 400;
+}
+.vgg-event-promo .vgg-event-promo__meta {
+  display: block;
+  color: #596174;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.vgg-event-promo a.vgg-event-promo__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid #c91d32;
+  border-radius: 6px;
+  background: #c91d32;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.vgg-event-promo .vgg-event-promo__action span {
+  font-size: 20px;
+  line-height: 1;
+}
+.vgg-event-promo a.vgg-event-promo__action:hover {
+  background: #a41227;
+  border-color: #a41227;
+}
+.vgg-event-promo a.vgg-event-promo__action:focus-visible {
+  outline: 3px solid #192342;
+  outline-offset: 4px;
+}
+@media (max-width: 1000px) {
+  .vgg-event-promo.vgg-event-promo {
+    grid-template-columns: 1fr auto;
+    gap: 20px 24px;
+    padding: 24px;
+  }
+  .vgg-event-promo .vgg-event-promo__schedule {
+    grid-column: 1;
+    grid-row: 2;
+    border-left: 0;
+    padding-left: 0;
+  }
+  .vgg-event-promo a.vgg-event-promo__action {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+@media (max-width: 600px) {
+  .vgg-event-promo.vgg-event-promo {
+    width: calc(100% - 32px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-block: 24px;
+    padding: 24px;
+  }
+  .vgg-event-promo .vgg-event-promo__title {
+    font-size: 28px;
+  }
+  .vgg-event-promo .vgg-event-promo__schedule {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .vgg-event-promo a.vgg-event-promo__action {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: stretch;
+  }
+}

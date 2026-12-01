@@ -65,3 +65,11 @@ Quota trong bộ nhớ chỉ phù hợp một backend/gateway như Compose này.
 Visit analytics: mỗi cặp IP tin cậy + User-Agent có quota 1 request/giờ, áp dụng trước khi parse/ghi DB. Trùng cặp trả 429 và Retry-After; thay visitorId/path không làm mới quota. Cùng IP nhưng khác User-Agent có quota riêng. Proxy frontend chuyển tiếp User-Agent gốc; thiếu header dùng chuỗi rỗng, không bỏ qua quota. Quota hiện lưu RAM và mất khi restart; lưu tối đa 50.000 cặp, trả 429 khi đầy thay vì loại quota chưa hết hạn. User-Agent không phải định danh máy: các máy dùng cùng trình duyệt/phiên bản trong cùng mạng có thể bị gộp; bot đổi User-Agent vẫn có thể tạo lượt mới.
 
 Các mẫu ở đây chưa được áp dụng lên production; việc cấu hình DNS/TLS, firewall, backup và theo dõi máy chủ do IT nghiệm thu trên môi trường thật.
+
+## The Next Move (Info Session tháng 12/2026)
+
+Trang đăng ký: `/vi/admissions/the-next-move`. CMS: `/admin/event-registrations`, ngay sau “Bổ sung kiến thức”, sử dụng quyền quản trị nội dung hiện có. Có tìm kiếm, lọc ngành/buổi/trạng thái, phân trang, chi tiết, ghi chú và xuất Excel theo bộ lọc.
+
+Triển khai cùng migration `20261130050000_event_registrations` bằng quy trình `npm run db:deploy` hiện có trước khi khởi động bản backend mới. Không cần seed hoặc tạo tài khoản mới. Proxy website dùng `BACKEND_INTERNAL_URL` và `PUBLIC_APP_URL` hiện có; proxy CMS giữ nguyên xác thực phiên và kiểm tra nguồn yêu cầu.
+
+Lịch và danh sách ngành nằm tại `backend/src/modules/events/next-move.json`, dùng chung cho API, website và CMS. Mỗi buổi đóng đăng ký lúc 15:00 giờ Việt Nam trong ngày tổ chức. Sau buổi cuối, form chuyển sang thông báo kết thúc và các khối quảng bá tự ẩn. `programme` trên URL chọn sẵn ngành; bốn trường UTM được lưu cùng phiên bản và thời điểm đồng ý sử dụng thông tin. API không tự gửi email; cán bộ xử lý thông tin tham dự từ CMS.

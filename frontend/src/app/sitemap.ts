@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = publicSiteOrigin();
   const paths = [
     { path: "", changeFrequency: "weekly" as const, priority: 1 },
+    { path: "/admissions/the-next-move", changeFrequency: "weekly" as const, priority: 0.7 },
     ...menuGroups.filter((group) => isPublicSectionVisible(`/${group.slug}`)).map((group) => ({
       path: `/${group.slug}`,
       changeFrequency: "weekly" as const,

@@ -1,0 +1,62 @@
+{
+  "id": "the-next-move-2026-12",
+  "consentVersion": "the-next-move-2026-12-v1",
+  "closesAt": "2026-12-20T08:00:00Z",
+  "sessions": [
+    {
+      "id": "2026-12-06",
+      "day": "06",
+      "title": "Kinh doanh, tài chính và luật",
+      "summary": "Quản trị, thương mại, logistics, tài chính, kế toán và luật kinh tế.",
+      "short": "Kinh doanh và luật",
+      "programs": [
+        ["quan-tri-kinh-doanh", "Quản trị kinh doanh"],
+        ["kinh-doanh-thuong-mai", "Kinh doanh thương mại"],
+        [
+          "logistics-va-quan-ly-chuoi-cung-ung",
+          "Logistics và Quản lý chuỗi cung ứng"
+        ],
+        ["tai-chinh-ngan-hang", "Tài chính – Ngân hàng"],
+        ["ke-toan", "Kế toán"],
+        ["luat-kinh-te", "Luật Kinh tế"]
+      ]
+    },
+    {
+      "id": "2026-12-13",
+      "day": "13",
+      "title": "STEM, truyền thông và mỹ thuật",
+      "summary": "Kỹ thuật, kiến trúc, CNTT, môi trường, công nghệ sinh học, truyền thông và mỹ thuật.",
+      "short": "STEM, truyền thông, mỹ thuật",
+      "programs": [
+        ["ky-thuat-moi-truong", "Kỹ thuật môi trường"],
+        [
+          "quan-ly-tai-nguyen-va-moi-truong",
+          "Quản lý tài nguyên và môi trường"
+        ],
+        ["cong-nghe-sinh-hoc", "Công nghệ sinh học"],
+        ["ky-thuat-o-to", "Kỹ thuật ô tô"],
+        ["ky-thuat-xay-dung", "Kỹ thuật xây dựng"],
+        ["kien-truc", "Kiến trúc"],
+        ["cong-nghe-thong-tin", "Công nghệ thông tin"],
+        ["quan-he-cong-chung", "Quan hệ công chúng"],
+        ["marketing", "Marketing"],
+        ["my-thuat-ung-dung", "Mỹ thuật ứng dụng"],
+        [
+          "ly-luan-va-lich-su-my-thuat-ung-dung",
+          "Lý luận và Lịch sử mỹ thuật ứng dụng"
+        ]
+      ]
+    },
+    {
+      "id": "2026-12-20",
+      "day": "20",
+      "title": "Ngoại ngữ, khách sạn và rà soát hồ sơ",
+      "summary": "Ngôn ngữ Anh, Quản trị khách sạn và hỗ trợ hồ sơ cho ứng viên của cả chuỗi.",
+      "short": "Ngoại ngữ, khách sạn, hồ sơ",
+      "programs": [
+        ["ngon-ngu-anh", "Ngôn ngữ Anh"],
+        ["quan-tri-khach-san", "Quản trị khách sạn"]
+      ]
+    }
+  ]
+}

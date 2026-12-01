@@ -19,6 +19,7 @@ import {
   type DashboardData,
 } from "@/components/dashboard/RealtimeDashboard";
 import { KnowledgeWorkspace } from "./KnowledgeWorkspace";
+import { EventWorkspace } from "./EventWorkspace";
 import { ConsultationWorkspace } from "@/components/cms-next/ConsultationWorkspace";
 import { NewsList, type NewsPostItem } from "@/components/cms/NewsList";
 import { NewsEditor } from "@/components/cms/NewsEditor";
@@ -41,7 +42,7 @@ export function CmsWorkspace({
         ? "consultations"
         : pathname.includes("/knowledge-registrations")
           ? "knowledge-registrations"
-          : "dashboard";
+          : pathname.includes("/event-registrations") ? "event-registrations" : "dashboard";
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,6 +54,7 @@ export function CmsWorkspace({
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { key: "consultations", label: "Lịch tư vấn", icon: CalendarDays },
     ...(user.canManageContent ? [{ key: "knowledge-registrations", label: "Bổ sung kiến thức", icon: ClipboardList }] : []),
+    ...(user.canManageContent ? [{ key: "event-registrations", label: "Sự kiện", icon: CalendarDays }] : []),
     { key: "news", label: "Tin tức", icon: Newspaper },
     { key: "resources", label: "Quản lý tài nguyên", icon: FolderOpen },
   ];
@@ -165,6 +167,8 @@ export function CmsWorkspace({
               </section>
             ) : section === "knowledge-registrations" ? (
               <KnowledgeWorkspace />
+            ) : section === "event-registrations" ? (
+              <EventWorkspace />
             ) : section === "news" && pathname.endsWith("/create") ? (
               <NewsEditor authorName={user.fullName} />
             ) : (

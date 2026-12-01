@@ -3,6 +3,7 @@ import { websiteContent,websiteLayout,websiteProgrammes } from '@/lib/website-co
 import { admissionsDefaults, admissionsHtml } from '@/features/admissions/content-template';
 import {programmes} from '@/data/programmes';
 import {withPageSeo} from '@/lib/page-seo';
+import { nextMoveOpen } from '@/features/admissions/the-next-move/NextMovePromo';
 const defaultMetadata = {
   title: "Tuyển sinh sau đại học",
   description:
@@ -12,5 +13,5 @@ export async function generateMetadata(){return withPageSeo(defaultMetadata);}
 export default async function AdmissionsPage({ searchParams }: { searchParams: Promise<{ programme?: string; degree?: string }> }) {
   const selection = await searchParams;
   const copy = await websiteContent('admissions', admissionsDefaults);
-  return <AdmissionsReference key={`${selection.programme ?? ""}:${selection.degree ?? ""}`} html={admissionsHtml(copy)} editorial={copy.interactive} layout={await websiteLayout('admissions')} programmeOptions={(await websiteProgrammes()).map(programme=>({id:programme.id,title:programme.title,degree:programme.degree,tuition:programme.tuition,sourceTitle:programmes.find(item=>item.id===programme.id)?.title}))} />;
+  return <AdmissionsReference nextMoveActive={nextMoveOpen()} key={`${selection.programme ?? ""}:${selection.degree ?? ""}`} html={admissionsHtml(copy)} editorial={copy.interactive} layout={await websiteLayout('admissions')} programmeOptions={(await websiteProgrammes()).map(programme=>({id:programme.id,title:programme.title,degree:programme.degree,tuition:programme.tuition,sourceTitle:programmes.find(item=>item.id===programme.id)?.title}))} />;
 }
