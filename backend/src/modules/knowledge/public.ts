@@ -10,6 +10,7 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../../shared/database/prisma.js";
 import { fail, ok } from "../../shared/http/response.js";
+import { knowledgeAttachmentType } from "./attachment-type.js";
 
 import catalogue from "./course-catalogue.json" with { type: "json" };
 
@@ -99,17 +100,6 @@ function validCaptcha(token: string, answer: string) {
   );
 }
 
-function attachmentType(bytes: Buffer) {
-  if (bytes.subarray(0, 5).equals(Buffer.from("%PDF-")))
-    return "application/pdf";
-  if (bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])))
-    return "image/jpeg";
-  if (
-    bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
-  )
-    return "image/png";
-}
-
 export async function knowledgePublicRoutes(app: FastifyInstance) {
   await app.register(multipart, {
     limits: {
@@ -172,7 +162,7 @@ export async function knowledgePublicRoutes(app: FastifyInstance) {
         if (!fileFields.delete(part.fieldname))
           return fail(reply, 400, "Tệp đính kèm không hợp lệ.", "FILE_FIELD");
         if (!part.filename && !bytes.length) continue;
-        const mediaType = attachmentType(bytes);
+        const mediaType = knowledgeAttachmentType(bytes);
         if (!mediaType)
           return reply.code(400).send({
             success: false,

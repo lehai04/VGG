@@ -10,12 +10,11 @@ import {
   attachmentLabels,
   educationFields,
   formatKnowledgeTuition,
-  knowledgeHours,
-  knowledgeSchedule,
   personalFields,
   secondEducationFields,
 } from "../../../../shared/knowledge-registration";
 import catalogue from "../../../../backend/src/modules/knowledge/course-catalogue.json";
+import { attachmentHeaderSize, knowledgeAttachmentType } from "../../../../backend/src/modules/knowledge/attachment-type";
 import { englishSubmissionErrors, knowledgeTranslate, type KnowledgeTranslate } from "./knowledge-registration-copy";
 import styles from "./KnowledgeRegistration.module.css";
 
@@ -258,14 +257,8 @@ function focusInvalid(field: InputControl) {
 async function attachmentError(file: File) {
   if (file.size > maxFileSize) return "vượt quá 3 MB.";
   // Match the API's checks on the file bytes even when the filename has a supported extension.
-  const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
-  const startsWith = (signature: number[]) => signature.every((byte, i) => header[i] === byte);
-  if (
-    startsWith([37, 80, 68, 70, 45]) ||
-    startsWith([255, 216, 255]) ||
-    startsWith([137, 80, 78, 71, 13, 10, 26, 10])
-  )
-    return "";
+  const header = new Uint8Array(await file.slice(0, attachmentHeaderSize).arrayBuffer());
+  if (knowledgeAttachmentType(header)) return "";
   return "phải là tệp PDF, JPG/JPEG hoặc PNG.";
 }
 
@@ -481,8 +474,8 @@ export function KnowledgeRegistrationForm() {
             <Card
               number={3}
               id="knowledge-schedule"
-              title={t("Buổi học và học phần bổ sung")}
-              description={t("Chọn buổi học và các học phần cần bổ sung theo ngành dự tuyển.")}
+              title={t("Học phần bổ sung")}
+              description={t("Chọn ngành Thạc sĩ dự tuyển để xem các học phần bổ sung.")}
             >
               <label className={styles.field}>
                 <span>
@@ -510,18 +503,7 @@ export function KnowledgeRegistrationForm() {
                   ))}
                 </select>
               </label>
-              <fieldset>
-                <legend>
-                  {t("Buổi học (học và thi kết thúc học phần đều online)")} <Required />
-                </legend>
-                <label className={styles.schedule}>
-                  <input type="radio" name="schedule" value="weekend-online" required />
-                  <span>
-                    <strong>{t(knowledgeSchedule)}</strong>
-                    <small>{t(knowledgeHours)}</small>
-                  </span>
-                </label>
-              </fieldset>
+              <input type="hidden" name="schedule" value="weekend-online" />
               <fieldset>
                 <legend>{t("Học phần bổ sung")}</legend>
                 <p className={styles.hint}>

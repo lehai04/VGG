@@ -1,5 +1,5 @@
-BẢN CHANGE / NỘI DUNG DEPLOY VGG — 01/12/2026
-Phạm vi: Info Session tuyển sinh Thạc sĩ 2027, từ 30/11 đến 01/12/2026. Chưa triển khai production.
+BẢN CHANGE / NỘI DUNG DEPLOY VGG — CẬP NHẬT 02/12/2026
+Phạm vi: Info Session tuyển sinh Thạc sĩ 2027 và sửa lỗi form bổ sung kiến thức, từ 30/11 đến 02/12/2026. Chưa triển khai production.
 
 Nội dung
 * Website
@@ -17,14 +17,22 @@ Nội dung
 - Thêm bảng event_registrations và API tiếp nhận/quản lý đăng ký, dùng quyền CMS hiện có.
 - Bổ sung kiểm tra nguồn yêu cầu, giới hạn tần suất gửi và xử lý gửi lại không tạo bản ghi trùng.
 
+* Bổ sung kiến thức — sửa lỗi ngày 02/12
+- Bỏ phần chọn buổi học khỏi form, đổi tiêu đề thành “Học phần bổ sung”; lịch học mặc định được gửi tự động để giữ tương thích API.
+- Sửa lỗi báo sai định dạng với PDF có ký tự xuống dòng, khoảng trắng hoặc BOM ở đầu tệp. Form và API dùng chung bộ nhận diện; giữ giới hạn 3 MB và kiểm tra định dạng theo nội dung tệp.
+- Đã kiểm tra bằng file PDF gặp lỗi; build backend, TypeScript frontend, lint và 4 kiểm thử đều đạt.
+- Khôi phục backend và kết nối PostgreSQL local sau khi dịch vụ dừng, xử lý lỗi không tải được mã bảo mật. Đã xác nhận API trả thành công và mã hiển thị trên form; đây là khắc phục vận hành local, không thay đổi cơ chế mã bảo mật.
+
 Triển khai
 - Sao lưu database; chạy npm ci nếu cần, sau đó npm run db:deploy để áp dụng migration 20261130050000_event_registrations trước khi khởi động backend mới.
 - Build và khởi động lại backend, frontend, CMS cùng revision; đóng gói ảnh trong frontend/public/images/the-next-move/.
 - Kiểm tra BACKEND_INTERNAL_URL, PUBLIC_APP_URL, CMS_APP_URL và NEXT_PUBLIC_WEBSITE_URL đúng môi trường; không chạy seed ghi đè dữ liệu.
 - Kiểm tra gửi form → danh sách CMS → cập nhật hồ sơ → xuất Excel. Hệ thống chưa tự gửi email cho người đăng ký.
+- Với bản sửa PDF, triển khai đồng bộ frontend/backend. Kiểm tra tải và đổi mã bảo mật, chọn PDF có xuống dòng ở đầu và gửi hồ sơ; API backend phải luôn hoạt động và kết nối được database.
 
 File đã sửa / bổ sung
 - Backend: migration, schema, module events, đăng ký route và kiểm thử.
 - Website: trang/form sự kiện, proxy API, thẻ tư vấn, trang tuyển sinh/chi tiết ngành, sitemap và ảnh.
+- Bổ sung kiến thức: KnowledgeRegistrationForm.tsx, module knowledge/public.ts, bộ nhận diện attachment-type.ts và kiểm thử knowledge-attachment-type.test.mjs.
 - CMS: route/proxy, menu Sự kiện, giao diện danh sách/chi tiết và xuất Excel.
 - Tài liệu: HANDOVER.md và bản change này.
