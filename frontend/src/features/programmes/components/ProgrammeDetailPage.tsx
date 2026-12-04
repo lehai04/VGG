@@ -31,7 +31,6 @@ import {
 } from "lucide-react";
 import { SiteHeader } from "@/shared/components/layout/SiteHeader";
 import { SiteFooter } from "@/shared/components/layout/SiteFooter";
-import { NextMovePromo } from "@/features/admissions/the-next-move/NextMovePromo";
 import { ResourcesConsultation } from "@/features/home/components/ResourcesConsultation";
 import {
   getProgrammeCurricula,
@@ -55,7 +54,7 @@ import { programmeSharedContent } from "@/data/programmes/shared-content";
 /* ──────────────────────────────────────────────────────────────
    Pending page — shown when details are not yet ready
    ────────────────────────────────────────────────────────────── */
-function PendingPage({ programme, nextMoveActive }: { programme: Programme; nextMoveActive: boolean }) {
+function PendingPage({ programme }: { programme: Programme }) {
   const t = useWebsiteCopy();
   return (
     <main className={`subpage ${styles.page}`} data-programme={programme.id} id="main-content">
@@ -91,7 +90,6 @@ function PendingPage({ programme, nextMoveActive }: { programme: Programme; next
           </div>
         </div>
       </div>
-      <NextMovePromo programme={programme.id} active={nextMoveActive && programme.degree === "Thạc sĩ"} />
       <ResourcesConsultation
         initialProgramme={programme.title}
         intro={programme.pageContent?.consultation.formIntro}
@@ -150,7 +148,7 @@ interface FaqQuestion {
 /* ──────────────────────────────────────────────────────────────
    Main Component: ProgrammeDetailPage
    ────────────────────────────────────────────────────────────── */
-export function ProgrammeDetailPage({ programme,layout,nextMoveActive = false }: { programme: Programme;layout?:ContentComposition;nextMoveActive?:boolean }) {
+export function ProgrammeDetailPage({ programme,layout }: { programme: Programme;layout?:ContentComposition }) {
   const t = useWebsiteCopy();
   const pageContent = programme.pageContent;
   const curricula = getProgrammeCurricula(programme);
@@ -159,11 +157,11 @@ export function ProgrammeDetailPage({ programme,layout,nextMoveActive = false }:
   const [activeTrackIndex, setActiveTrackIndex] = useState<number>(0);
 
   if (programme.detailsPending) {
-    return <PendingPage programme={programme} nextMoveActive={nextMoveActive} />;
+    return <PendingPage programme={programme} />;
   }
 
   if (!pageContent) {
-    return <PendingPage programme={programme} nextMoveActive={nextMoveActive} />;
+    return <PendingPage programme={programme} />;
   }
 
   /* ── 01. Dynamic Fact ribbon items ───────────────────────── */
@@ -327,7 +325,6 @@ export function ProgrammeDetailPage({ programme,layout,nextMoveActive = false }:
       {/* ────────────────────────────────────────────────────────
           QUICK INFO FACTS BAR
           ──────────────────────────────────────────────────────── */}
-      <NextMovePromo programme={programme.id} active={nextMoveActive && programme.degree === "Thạc sĩ"} />
       <div data-content-slot="facts" className={styles.factsBarWrapper}>
         <div
           className={`${styles.factsBar} ${pageContent.facts.quickFactsDetailed ? styles.factsBarDetailed : ""}`}
