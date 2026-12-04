@@ -1,0 +1,150 @@
+.page {
+  padding-top: 160px;
+  background: #f4f6fa;
+  color: #17213c;
+  min-height: 100vh;
+}
+.content {
+  width: min(calc(100% - 2 * var(--page-gutter, 6vw)), 1200px);
+  margin: 0 auto;
+  padding: 24px 0 72px;
+}
+.content > a {
+  color: #a70c29;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.card {
+  background: white;
+  border: 1px solid #dfe4ed;
+  border-radius: 12px;
+  padding: 24px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+a.card:hover {
+  border-color: #d71936;
+}
+.card h2 {
+  margin: 0 0 18px;
+  font-size: 24px;
+}
+.card p {
+  line-height: 1.7;
+}
+.sessions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.session {
+  border-left: 3px solid #d71936;
+  padding: 16px;
+  background: white;
+}
+.session time {
+  font-weight: 700;
+}
+.form {
+  max-width: 760px;
+  margin-top: 36px;
+}
+.form label {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+.form input:not([type="checkbox"]):not([type="radio"]),
+.form textarea,
+.form select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #bfc9d9;
+  border-radius: 6px;
+  background: white;
+  font: inherit;
+}
+.form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 20px;
+  min-width: 0;
+}
+.form legend {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.form .check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+.check input {
+  margin-top: 5px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.button {
+  display: inline-flex;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 7px;
+  background: #d71936;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.error {
+  color: #a70c29;
+}
+.pagination {
+  display: flex;
+  gap: 18px;
+  margin-top: 32px;
+  align-items: center;
+}
+.honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 850px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .sessions {
+    grid-template-columns: 1fr;
+  }
+}

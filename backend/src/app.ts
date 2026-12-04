@@ -1,5 +1,6 @@
 import { knowledgePublicRoutes } from "./modules/knowledge/public.js";
 import { eventPublicRoutes } from "./modules/events/public.js";
+import { managedEventPublicRoutes } from "./modules/events/managed-public.js";
 import { publicRoutes } from "./modules/public/public.routes.js";
 import { consultationAdminRoutes } from "./modules/consultation-admin/admin.routes.js";
 import Fastify, { type FastifyError } from "fastify";
@@ -39,6 +40,7 @@ export async function buildApp() {
   await app.register(publicRoutes);
   await app.register(knowledgePublicRoutes);
   await app.register(eventPublicRoutes);
+  await app.register(managedEventPublicRoutes);
   await app.register(consultationAdminRoutes);
   // Khi app đóng có kiểm soát, giải phóng client database dùng chung.
   app.addHook("onClose", () => prisma.$disconnect());

@@ -7,12 +7,16 @@ import { SiteHeader } from "@/shared/components/layout/SiteHeader";
 import { SiteFooter } from "@/shared/components/layout/SiteFooter";
 import { categoryLabel, newsCategories, type NewsPagination, type NewsPost } from "../data";
 import styles from "./NewsLanding.module.css";
+import type { PublicEvent } from "@/features/events/data";
 
 export async function NewsLanding({
   listingOnly = false,
   posts,
   featuredPost,
   latestPosts,
+  eventPosts = [],
+  managedEvents = [],
+  eventsUnavailable = false,
   newestPostId,
   activeCategory,
   query,
@@ -22,6 +26,9 @@ export async function NewsLanding({
   posts: NewsPost[];
   featuredPost?: NewsPost;
   latestPosts: NewsPost[];
+  eventPosts?: NewsPost[];
+  managedEvents?: PublicEvent[];
+  eventsUnavailable?: boolean;
   newestPostId?: string;
   activeCategory?: string;
   query?: string;
@@ -75,6 +82,39 @@ export async function NewsLanding({
         </section>
       )}
       {!listingOnly && !lead && <section className={styles.spotlight}><h1>{copy("Tin tức", "News")}</h1><EmptyContent title={copy("Nội dung đang được cập nhật", "News is being updated")} description={copy("Vui lòng quay lại sau để xem tin mới nhất.", "Please check back for the latest news.")} /></section>}
+      {!listingOnly && (
+        <section className={styles.events} aria-labelledby="news-events">
+          <header className={styles.eventsHeading}>
+            <h2 id="news-events">{copy("Sự kiện", "Events")}</h2>
+            <Link className={styles.allNews} href="/news/events">
+              {copy("Xem tất cả sự kiện", "View all events")} <ArrowRight />
+            </Link>
+          </header>
+          {managedEvents.length || eventPosts.length ? (
+            <div className={styles.eventsGrid}>
+              {managedEvents.map(event => (
+                <Link className={styles.eventCard} key={event.id} href={`/news/events/${event.id}`}>
+                  <p>{event.sessions[0]?.date.split("-").reverse().join("/")} · {event.sessions[0]?.startTime}</p>
+                  <h3>{locale === "en" ? event.enTitle : event.title}</h3>
+                  <p>{locale === "en" ? event.sessions[0]?.enLocation : event.sessions[0]?.location}</p>
+                  <b>{copy("Xem sự kiện", "View event")} →</b>
+                </Link>
+              ))}
+              {eventPosts.map(post => (
+                <Link className={styles.latestCard} key={post.id} href={postLink(post)}>
+                  <figure><Image src={post.coverImage || "/images/pages/news/content/banner.jpg"} alt={post.coverImageAlt || post.title} fill sizes="(max-width: 650px) 35vw, 180px" unoptimized={Boolean(post.externalUrl) || post.coverImage?.startsWith("/uploads/")} /></figure>
+                  <div>
+                    <h3>{post.title}</h3>
+                    {post.publishedAt && <p><time dateTime={post.publishedAt}>{new Date(post.publishedAt).toLocaleDateString(locale === "en" ? "en-US" : "vi-VN")}</time></p>}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <EmptyContent title={eventsUnavailable ? copy("Chưa tải được sự kiện", "Unable to load events") : copy("Sự kiện đang được cập nhật", "Events are being updated")} description={copy("Vui lòng quay lại sau để xem các sự kiện mới nhất.", "Please check back for the latest events.")} />
+          )}
+        </section>
+      )}
       {listingOnly && <>
       <nav className={styles.breadcrumb} aria-label={copy("Đường dẫn", "Breadcrumb")}><Link href="/news">{copy("Tin tức", "News")}</Link><span>/</span><b>{copy("Tất cả tin tức", "All news")}</b></nav>
       <section id="all-news" className={styles.controls} aria-label={t("Tìm kiếm và lọc tin tức")}>

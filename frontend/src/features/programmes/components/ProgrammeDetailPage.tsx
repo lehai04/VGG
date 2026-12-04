@@ -39,7 +39,7 @@ import {
 } from "@/data/curricula";
 import { type Programme, getProgrammeTuition } from "@/data/programmes";
 import styles from "./ProgrammeDetailPage.module.css";
-import { isProgrammePhoto } from "@/data/programmes/images";
+import { getProgrammePhotoSize, isProgrammePhoto } from "@/data/programmes/images";
 import {ContentPageSections,ContentSlot} from '@/shared/components/ContentPageSections';
 import type {ContentComposition} from '../../../../../backend/src/modules/content/visual-model';
 import { ProgrammeCurriculumGroups } from "./ProgrammeCurriculumGroups";
@@ -440,7 +440,13 @@ export function ProgrammeDetailPage({ programme,layout }: { programme: Programme
               pageContent.section01.tags.length > 0) && (
               <div className={styles.overviewMedia}>
                 {pageContent.section01.overviewImage !== null && (
-                  <div className={styles.overviewImageWrap} data-full-photo={isProgrammePhoto(pageContent.section01.overviewImage) || undefined}>
+                  <div
+                    className={styles.overviewImageWrap}
+                    data-full-photo={isProgrammePhoto(pageContent.section01.overviewImage) || undefined}
+                    style={pageContent.section01.overviewImageAspectRatio
+                      ? { aspectRatio: pageContent.section01.overviewImageAspectRatio }
+                      : undefined}
+                  >
                     <Image
                       data-content-path="pageContent.section01.overviewImage"
                       src={
@@ -578,7 +584,13 @@ export function ProgrammeDetailPage({ programme,layout }: { programme: Programme
             {audienceList.map((item, idx) => (
               <article key={idx} className={styles.audienceCard}>
                 {item.image && (
-                  <div className={styles.audienceImageWrap} data-full-photo={isProgrammePhoto(item.image) || undefined}>
+                  <div
+                    className={styles.audienceImageWrap}
+                    data-full-photo={isProgrammePhoto(item.image) || undefined}
+                    style={getProgrammePhotoSize(item.image)
+                      ? { aspectRatio: getProgrammePhotoSize(item.image)!.join(" / ") }
+                      : undefined}
+                  >
                     <Image
                       src={item.image}
                       alt={t(item.alt ?? item.title)}
@@ -610,7 +622,12 @@ export function ProgrammeDetailPage({ programme,layout }: { programme: Programme
           04 / CƠ HỘI NGHỀ NGHIỆP VÀ PHÁT TRIỂN
           ──────────────────────────────────────────────────────── */}
       {(careersList.length > 0 || pageContent.section04.intro || pageContent.section04.headline) && (
-      <section id="nghe-nghiep" data-content-path="pageContent.section04.careerImage" className={styles.sectionCareers} aria-labelledby="sec-04-title">
+      <section
+        id="nghe-nghiep"
+        data-content-path="pageContent.section04.careerImage"
+        className={styles.sectionCareers}
+        aria-labelledby="sec-04-title"
+      >
         <Image
           className={styles.careersBackground}
           data-full-photo={isProgrammePhoto(careerImage) || undefined}

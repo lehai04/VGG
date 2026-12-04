@@ -12,6 +12,7 @@ import { staffFor } from "../consultation-admin/access.js";
 import { newsInput, resourceInput, resourceCategoryInput } from "./schemas.js";
 import { knowledgeAdminRoutes } from "../knowledge/admin.js";
 import { eventAdminRoutes } from "../events/admin.js";
+import { managedEventAdminRoutes } from "../events/managed-admin.js";
 import { dashboardData } from "./dashboard.js";
 import { uploadRoutes } from "./uploads.js";
 const ids = z.object({ id: z.string().min(1).max(100) });
@@ -467,6 +468,7 @@ export async function restoredCmsRoutes(app: FastifyInstance) {
   await app.register(uploadRoutes);
   await app.register(knowledgeAdminRoutes);
   await app.register(eventAdminRoutes);
+  await app.register(managedEventAdminRoutes);
   await app.register(workspaceRoutes);
 }
 async function workspaceRoutes(app: FastifyInstance) {

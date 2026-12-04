@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import ts from "typescript";
+import sharp from "sharp";
 
 const frontend = fileURLToPath(new URL("../", import.meta.url));
 const modules = new Map();
@@ -682,6 +683,22 @@ test("Psychology and Multimedia preserve the supplied degree, tracks and admissi
   assert.ok(mt.every((t) => getCurriculumCourses(t.groups).some((c) => c.name === "Trải nghiệm thực tế quốc tế" && c.credits === 2)));
 });
 
+test("new programme photo dimensions match every source image", async () => {
+  const { getProgrammePhotoSize } = loadData(path.join(frontend, "src/data/programmes/images.ts"));
+  let count = 0;
+  for (const id of ["tam-ly-hoc", "truyen-thong-da-phuong-tien"]) {
+    const page = programmes.find((p) => p.id === id).pageContent;
+    const photos = [page.hero.heroImage, page.section01.overviewImage,
+      ...page.section03.audience.map((item) => item.image), page.section04.careerImage];
+    for (const src of photos) {
+      const metadata = await sharp(path.join(frontend, "public", decodeURIComponent(src))).metadata();
+      assert.deepEqual(getProgrammePhotoSize(src), [metadata.width, metadata.height], src);
+      count++;
+    }
+  }
+  assert.equal(count, 15);
+});
+
 test("Every programme has local imagery with appropriate source attribution", () => {
   const { isProgrammePhoto, programmeImageSelections, programmeImageLibrary } = loadData(
     path.join(frontend, "src/data/programmes/images.ts"),
@@ -712,6 +729,7 @@ test("Every programme has local imagery with appropriate source attribution", ()
       }
     }
     const hasCustomHero = [
+      "tam-ly-hoc", "truyen-thong-da-phuong-tien",
       "cong-nghe-thong-tin", "ke-toan", "ky-thuat-xay-dung", "my-thuat-ung-dung", "tai-chinh-ngan-hang",
       "khoa-hoc-moi-truong", "kinh-doanh-thuong-mai",
       "kien-truc", "luat-kinh-te", "quan-tri-khach-san", "quan-tri-kinh-doanh",
@@ -719,6 +737,7 @@ test("Every programme has local imagery with appropriate source attribution", ()
       "ngon-ngu-anh",
     ].includes(p.id);
     const hasCustomOverview = [
+      "tam-ly-hoc", "truyen-thong-da-phuong-tien",
       "cong-nghe-thong-tin", "khoa-hoc-moi-truong", "ky-thuat-moi-truong",
       "logistics", "ky-thuat-xay-dung", "my-thuat-ung-dung",
       "ngon-ngu-anh", "quan-he-cong-chung", "quan-ly-tai-nguyen-moi-truong",
@@ -726,6 +745,7 @@ test("Every programme has local imagery with appropriate source attribution", ()
       "quan-tri-khach-san", "ly-luan-lich-su-my-thuat",
     ].includes(p.id);
     const hasCustomCareer = [
+      "tam-ly-hoc", "truyen-thong-da-phuong-tien",
       "cong-nghe-thong-tin", "ke-toan", "ky-thuat-xay-dung", "my-thuat-ung-dung",
       "ky-thuat-moi-truong", "kien-truc", "marketing", "luat-kinh-te",
       "ngon-ngu-anh", "quan-he-cong-chung", "quan-ly-tai-nguyen-moi-truong",

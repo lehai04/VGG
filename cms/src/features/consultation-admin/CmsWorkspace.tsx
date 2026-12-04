@@ -19,6 +19,7 @@ import {
   type DashboardData,
 } from "@/components/dashboard/RealtimeDashboard";
 import { KnowledgeWorkspace } from "./KnowledgeWorkspace";
+import { EventManager } from "./EventManager";
 import { EventWorkspace } from "./EventWorkspace";
 import { ConsultationWorkspace } from "@/components/cms-next/ConsultationWorkspace";
 import { NewsList, type NewsPostItem } from "@/components/cms/NewsList";
@@ -42,7 +43,7 @@ export function CmsWorkspace({
         ? "consultations"
         : pathname.includes("/knowledge-registrations")
           ? "knowledge-registrations"
-          : pathname.includes("/event-registrations") ? "event-registrations" : "dashboard";
+          : pathname.includes("/events") ? "events" : pathname.includes("/event-registrations") ? "event-registrations" : "dashboard";
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -54,7 +55,7 @@ export function CmsWorkspace({
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { key: "consultations", label: "Lịch tư vấn", icon: CalendarDays },
     ...(user.canManageContent ? [{ key: "knowledge-registrations", label: "Bổ sung kiến thức", icon: ClipboardList }] : []),
-    ...(user.canManageContent ? [{ key: "event-registrations", label: "Sự kiện", icon: CalendarDays }] : []),
+    ...(user.canManageContent ? [{ key: "events", label: "Sự kiện", icon: CalendarDays }] : []),
     { key: "news", label: "Tin tức", icon: Newspaper },
     { key: "resources", label: "Quản lý tài nguyên", icon: FolderOpen },
   ];
@@ -95,13 +96,19 @@ export function CmsWorkspace({
             <div key={item.key}>
               <Link
                 href={`/admin/${item.key}`}
-                className={section === item.key ? styles.active : ""}
+                className={section === item.key || (item.key === "events" && section === "event-registrations") ? styles.active : ""}
                 aria-current={section === item.key ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
                 <item.icon size={20} />
                 {item.label}
               </Link>
+              {item.key === "events" && ["events", "event-registrations"].includes(section) && user.canManageContent && (
+                <div className={styles.submenu}>
+                  <Link href="/admin/events" aria-current={pathname.endsWith("/events") ? "page" : undefined} onClick={() => setOpen(false)}>Danh sách sự kiện</Link>
+                  <Link href="/admin/events/create" aria-current={pathname.endsWith("/events/create") ? "page" : undefined} onClick={() => setOpen(false)}>Tạo sự kiện</Link>
+                </div>
+              )}
               {item.key === "news" &&
                 section === "news" &&
                 user.canManageContent && (
@@ -167,6 +174,8 @@ export function CmsWorkspace({
               </section>
             ) : section === "knowledge-registrations" ? (
               <KnowledgeWorkspace />
+            ) : section === "events" ? (
+              <EventManager key={pathname} create={pathname.endsWith("/create")} />
             ) : section === "event-registrations" ? (
               <EventWorkspace />
             ) : section === "news" && pathname.endsWith("/create") ? (

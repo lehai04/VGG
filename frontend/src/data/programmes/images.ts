@@ -148,12 +148,37 @@ export const programmeImageSelections = {
 const programmePhotos: Record<string, {
   folder: string;
   hero?: string;
-  overview?: { filename: string; alt: string };
+  overview?: { filename: string; alt: string; aspectRatio?: string };
   audience?: Record<string, string>;
   audienceFolder?: string;
   audienceIllustration?: string;
   career?: string;
 }> = {
+  "tam-ly-hoc": {
+    folder: "Tam_ly_hoc",
+    hero: "hero.jpg",
+    overview: { filename: "Tổng quan.png", alt: "Minh họa tổng quan ngành Tâm lý học", aspectRatio: "1429 / 953" },
+    audience: {
+      "Người làm việc trong lĩnh vực tâm lý": "Người làm việc trong lĩnh vực tâm lý.jpg",
+      "Người làm việc trong lĩnh vực giáo dục": "Người làm việc trong lĩnh vực giáo dục.jpg",
+      "Người làm việc trong lĩnh vực y tế": "Người làm việc trong lĩnh vực y tế.jpg",
+      "Người làm công tác tổ chức, nhân sự": "Người làm công tác tổ chức, nhân sự.jpg",
+      "Người làm công tác xã hội": "Người làm công tác xã hội.png",
+      "Người định hướng nghiên cứu": "Người định hướng nghiên cứu.png",
+    },
+    career: "Cơ hội nghề nghiệp và phát triển.jpg",
+  },
+  "truyen-thong-da-phuong-tien": {
+    folder: "Truyen_Thong_da_phuong_tien",
+    hero: "bannrr.jpg",
+    overview: { filename: "tổng quan.jpg", alt: "Minh họa tổng quan ngành Truyền thông đa phương tiện", aspectRatio: "6116 / 3058" },
+    audience: {
+      "Người làm việc trong lĩnh vực truyền thông và sáng tạo": "Người làm việc trong lĩnh vực truyền thông và sáng tạo.jpg",
+      "Người hướng đến vị trí quản lý và lãnh đạo": "Người hướng đến vị trí quản lý và lãnh đạo.jpg",
+      "Người hướng đến nghiên cứu, giảng dạy và học tiếp": "Người hướng đến nghiên cứu, giảng dạy và học tiếp.jpg",
+    },
+    career: "Cơ hội nghề nghiệp và phát triển.jpg",
+  },
   "cong-nghe-thong-tin": {
     folder: "Cong-nghe_thong_tin",
     hero: "hero.jpg",
@@ -339,6 +364,30 @@ const programmePhotos: Record<string, {
 
 const programmePhotoRoot = "/images_programes/";
 
+// Intrinsic sizes keep every new programme photo uncropped without letterboxing.
+const programmePhotoSizes: Record<string, readonly [number, number]> = {
+  "Tam_ly_hoc/hero.jpg": [750, 563],
+  "Tam_ly_hoc/Tổng quan.png": [1429, 953],
+  "Tam_ly_hoc/Người làm việc trong lĩnh vực tâm lý.jpg": [1400, 700],
+  "Tam_ly_hoc/Người làm việc trong lĩnh vực giáo dục.jpg": [6720, 3360],
+  "Tam_ly_hoc/Người làm việc trong lĩnh vực y tế.jpg": [1600, 1067],
+  "Tam_ly_hoc/Người làm công tác tổ chức, nhân sự.jpg": [5873, 3304],
+  "Tam_ly_hoc/Người làm công tác xã hội.png": [960, 639],
+  "Tam_ly_hoc/Người định hướng nghiên cứu.png": [936, 468],
+  "Tam_ly_hoc/Cơ hội nghề nghiệp và phát triển.jpg": [6649, 2078],
+  "Truyen_Thong_da_phuong_tien/bannrr.jpg": [1600, 1066],
+  "Truyen_Thong_da_phuong_tien/tổng quan.jpg": [6116, 3058],
+  "Truyen_Thong_da_phuong_tien/Người làm việc trong lĩnh vực truyền thông và sáng tạo.jpg": [6120, 3060],
+  "Truyen_Thong_da_phuong_tien/Người hướng đến vị trí quản lý và lãnh đạo.jpg": [7952, 5304],
+  "Truyen_Thong_da_phuong_tien/Người hướng đến nghiên cứu, giảng dạy và học tiếp.jpg": [547, 365],
+  "Truyen_Thong_da_phuong_tien/Cơ hội nghề nghiệp và phát triển.jpg": [1600, 500],
+};
+
+export function getProgrammePhotoSize(src?: string | null) {
+  if (!src?.startsWith(programmePhotoRoot)) return undefined;
+  return programmePhotoSizes[decodeURIComponent(src.slice(programmePhotoRoot.length))];
+}
+
 export function isProgrammePhoto(src?: string | null): boolean {
   return src?.startsWith(programmePhotoRoot) ?? false;
 }
@@ -392,6 +441,7 @@ export function withProgrammeImages(programme: Programme): Programme {
         ...(photos?.overview
           ? {
               overviewImage: photoPath(photos.overview.filename),
+              overviewImageAspectRatio: photos.overview.aspectRatio,
               imageAlt: photos.overview.alt,
               imageCredit: undefined,
             }

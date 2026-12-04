@@ -380,6 +380,18 @@
 .latestCard p svg { flex-shrink: 0; }
 .allNews { justify-content: center; margin-top: 20px; color: #e31e36; font-weight: 700; font-size: 20px; text-decoration: none; }
 .controls { scroll-margin-top: 140px; }
+.events { width: min(calc(100% - 2 * var(--page-gutter, 6vw)), 1546px); margin: 0 auto; padding: 12px 0 64px; }
+.eventsHeading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+.eventsHeading h2, .eventsHeading .allNews { margin: 0; }
+.eventsGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.eventsGrid .latestCard { margin: 0; }
+.eventCard { display: flex; flex-direction: column; padding: 24px; border: 1px solid #dce1eb; border-radius: 16px; background: white; color: #202550; text-decoration: none; }
+.eventCard h3 { margin: 8px 0; }
+.eventCard p { color: #66738a; }
+.eventCard b { color: #d71936; margin-top: auto; }
+.eventCard:hover { border-color: #d71936; }
+.eventCard:focus-visible { outline: 3px solid #e31e36; outline-offset: 4px; }
+@media(max-width: 1000px) { .eventsGrid { grid-template-columns: minmax(0, 1fr); } }
 .featureCard:focus-visible, .latestCard:focus-visible, .allNews:focus-visible { outline: 3px solid #e31e36; outline-offset: 4px; }
 @media(max-width: 1000px) { .spotlightGrid { grid-template-columns: minmax(0, 1fr); } .featureCard { min-height: 520px; } }
 @media(max-width: 600px) { .spotlight { padding-top: 22px; } .featureCard { min-height: 460px; } .featureCopy { padding: 22px; } .latestCard { gap: 12px; padding: 10px; border-radius: 16px; } .page .latestCard h3 { font-size: 16px !important; } .latestCard figure { min-height: 110px; } }

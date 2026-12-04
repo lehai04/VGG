@@ -137,6 +137,7 @@ export type ProgrammePageContent = {
     sectionNumber: "01";
     /** null ẩn ảnh; undefined giữ ảnh mặc định hiện có. */
     overviewImage?: string | null;
+    overviewImageAspectRatio?: string;
     overviewTitle: string;
     overview: readonly string[];
     headline?: string;

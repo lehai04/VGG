@@ -1,0 +1,295 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import test from "node:test";
+
+process.env.DATABASE_URL ||= "postgresql://unused:unused@127.0.0.1:1/unused";
+process.env.NODE_ENV = "test";
+process.env.CMS_APP_URL ||= "http://localhost:3001";
+const { buildApp } = await import("../dist/app.js");
+const { prisma } = await import("../dist/shared/database/prisma.js");
+const { managedEventInput, validateAnswers } =
+  await import("../dist/modules/events/managed-schema.js");
+const definition = () => ({
+  title: "Ngày hội sau đại học",
+  enTitle: "Postgraduate Open Day",
+  description: "Giới thiệu chương trình và giao lưu.",
+  enDescription: "Programme presentations and networking.",
+  sessions: [
+    {
+      id: "morning",
+      date: "2099-12-06",
+      startTime: "09:00",
+      endTime: "11:00",
+      location: "Cơ sở 3",
+      enLocation: "Campus 3",
+    },
+    {
+      id: "afternoon",
+      date: "2099-12-07",
+      startTime: "14:00",
+      endTime: "16:30",
+      location: "Hội trường A",
+      enLocation: "Hall A",
+    },
+  ],
+  registrationEnabled: true,
+  fields: [
+    {
+      id: "name",
+      type: "text",
+      label: "Họ tên",
+      enLabel: "Full name",
+      required: true,
+      options: [],
+    },
+    {
+      id: "email",
+      type: "email",
+      label: "Email",
+      enLabel: "Email",
+      required: true,
+      options: [],
+    },
+    {
+      id: "interest",
+      type: "multiple",
+      label: "Mối quan tâm",
+      enLabel: "Interests",
+      required: true,
+      options: [
+        { id: "mba", label: "Kinh doanh", enLabel: "Business" },
+        { id: "it", label: "Công nghệ", enLabel: "Technology" },
+      ],
+    },
+  ],
+});
+const cookie = { cookie: `vgg_consultation_session=${"a".repeat(64)}` };
+const mutation = {
+  ...cookie,
+  origin: process.env.CMS_APP_URL,
+  "x-vgg-admin": "1",
+};
+function mock(t, delegate, key, replacement) {
+  const old = delegate[key];
+  delegate[key] = replacement;
+  t.after(() => {
+    delegate[key] = old;
+  });
+}
+
+test("event definitions validate bilingual content, dates, time ranges and form choices", () => {
+  const d = definition();
+  assert.equal(managedEventInput.safeParse(d).success, true);
+  for (const invalid of [
+    { ...d, enTitle: " " },
+    { ...d, enDescription: "" },
+    { ...d, sessions: [] },
+    { ...d, sessions: [{ ...d.sessions[0], date: "2026-02-30" }] },
+    { ...d, sessions: [{ ...d.sessions[0], endTime: "08:59" }] },
+    { ...d, sessions: [{ ...d.sessions[0], startTime: "25:00" }] },
+    { ...d, sessions: [d.sessions[0], d.sessions[0]] },
+    { ...d, fields: [{ ...d.fields[2], options: [d.fields[2].options[0]] }] },
+    { ...d, fields: [d.fields[0], d.fields[0]] },
+    { ...d, fields: [{ ...d.fields[0], id: "sessionIds" }] },
+    { ...d, fields: [] },
+  ])
+    assert.equal(managedEventInput.safeParse(invalid).success, false);
+  assert.equal(
+    managedEventInput.safeParse({
+      ...d,
+      registrationEnabled: false,
+      fields: [],
+    }).success,
+    true,
+  );
+});
+
+test("custom answers reject missing required answers, unknown fields and invalid choices", () => {
+  const fields = definition().fields;
+  const answers = {
+    name: "An",
+    email: "an@example.com",
+    interest: ["mba", "it"],
+  };
+  assert.equal(validateAnswers(fields, answers), true);
+  for (const invalid of [
+    { ...answers, name: "" },
+    { ...answers, email: "wrong" },
+    { ...answers, interest: ["other"] },
+    { ...answers, interest: ["mba", "mba"] },
+    { ...answers, interest: [] },
+    { ...answers, interest: "mba" },
+    { ...answers, extra: "injected" },
+  ])
+    assert.equal(validateAnswers(fields, invalid), false);
+  for (const [type, valid, invalid] of [
+    ["number", "1.5", "Infinity"],
+    ["date", "2026-12-04", "2026-02-30"],
+    ["tel", "+84 988 486 869", "abc"],
+  ]) {
+    const field = [{ ...fields[0], type }];
+    assert.equal(validateAnswers(field, { name: valid }), true);
+    assert.equal(validateAnswers(field, { name: invalid }), false);
+  }
+});
+
+test("CMS creation → public event → registration → CMS answers, including safe retries", async (t) => {
+  let manager = true;
+  let event;
+  let receipt;
+  let writes = 0;
+  mock(t, prisma.consultationSession, "findUnique", async () => ({
+    expiresAt: new Date(Date.now() + 60000),
+    staff: { disabled: false, canManageContent: manager },
+  }));
+  mock(t, prisma.managedEvent, "create", async ({ data }) => {
+    event = { ...data, id: randomUUID(), publishedAt: new Date() };
+    return event;
+  });
+  mock(t, prisma.managedEvent, "findMany", async (args) => {
+    assert.equal(args.take > 0, true);
+    return event
+      ? [{ ...event, _count: { submissions: receipt ? 1 : 0 } }]
+      : [];
+  });
+  mock(t, prisma.managedEvent, "count", async () => (event ? 1 : 0));
+  mock(t, prisma.managedEvent, "findUnique", async ({ where }) =>
+    event?.id === where.id ? event : null,
+  );
+  mock(t, prisma.managedEventSubmission, "findUnique", async ({ where }) =>
+    receipt?.requestId === where.requestId ? receipt : null,
+  );
+  mock(t, prisma.managedEventSubmission, "upsert", async ({ create }) => {
+    writes++;
+    receipt ||= { ...create, id: randomUUID(), createdAt: new Date() };
+    return receipt;
+  });
+  mock(t, prisma.managedEventSubmission, "findMany", async () =>
+    receipt ? [receipt] : [],
+  );
+  mock(t, prisma.managedEventSubmission, "count", async () =>
+    receipt ? 1 : 0,
+  );
+  const app = await buildApp();
+  t.after(() => app.close());
+  assert.equal((await app.inject("/api/admin/events")).statusCode, 401);
+  manager = false;
+  assert.equal(
+    (await app.inject({ url: "/api/admin/events", headers: cookie }))
+      .statusCode,
+    403,
+  );
+  assert.equal(
+    (
+      await app.inject({
+        method: "POST",
+        url: "/api/admin/events",
+        headers: mutation,
+        payload: definition(),
+      })
+    ).statusCode,
+    403,
+  );
+  manager = true;
+  assert.equal(
+    (
+      await app.inject({
+        method: "POST",
+        url: "/api/admin/events",
+        headers: cookie,
+        payload: definition(),
+      })
+    ).statusCode,
+    403,
+  );
+  const created = await app.inject({
+    method: "POST",
+    url: "/api/admin/events",
+    headers: mutation,
+    payload: definition(),
+  });
+  assert.equal(created.statusCode, 201);
+  assert.equal(created.json().data.item.enTitle, definition().enTitle);
+  const publicItem = await app.inject(`/api/public/events/${event.id}`);
+  assert.equal(publicItem.statusCode, 200);
+  assert.equal(publicItem.json().data.item.sessions[1].enLocation, "Hall A");
+  assert.equal((await app.inject("/api/public/events")).json().data.total, 1);
+  const payload = {
+    requestId: randomUUID(),
+    locale: "en",
+    sessionIds: ["morning", "afternoon"],
+    answers: { name: "An", email: "an@example.com", interest: ["mba"] },
+    consent: true,
+  };
+  const url = `/api/public/events/${event.id}/registrations`;
+  const submitted = await app.inject({ method: "POST", url, payload });
+  assert.equal(submitted.statusCode, 201);
+  assert.equal(receipt.locale, "en");
+  assert.deepEqual(receipt.answers, payload.answers);
+  assert.equal(
+    (await app.inject({ method: "POST", url, payload })).json().data.id,
+    receipt.id,
+  );
+  assert.equal(writes, 1);
+  assert.equal(
+    (
+      await app.inject({
+        method: "POST",
+        url,
+        payload: { ...payload, locale: "vi" },
+      })
+    ).statusCode,
+    409,
+  );
+  const cms = await app.inject({
+    url: `/api/admin/events/${event.id}/registrations`,
+    headers: cookie,
+  });
+  assert.equal(cms.statusCode, 200);
+  assert.equal(cms.json().data.total, 1);
+  assert.equal(cms.json().data.items[0].answers.email, "an@example.com");
+  assert.equal(
+    (await app.inject({ url: `/api/admin/events/${event.id}/registrations` }))
+      .statusCode,
+    401,
+  );
+});
+
+test("registration rejects disabled, expired or foreign sessions and malformed answers", async (t) => {
+  const event = { ...definition(), id: randomUUID() };
+  mock(t, prisma.managedEvent, "findUnique", async () => event);
+  mock(t, prisma.managedEventSubmission, "findUnique", async () => null);
+  mock(t, prisma.managedEventSubmission, "upsert", async () => {
+    assert.fail("Invalid submissions must not persist");
+  });
+  const app = await buildApp();
+  t.after(() => app.close());
+  const payload = {
+    requestId: randomUUID(),
+    locale: "vi",
+    sessionIds: ["morning"],
+    answers: { name: "An", email: "an@example.com", interest: ["mba"] },
+    consent: true,
+  };
+  const url = `/api/public/events/${event.id}/registrations`;
+  for (const invalid of [
+    { ...payload, sessionIds: ["foreign"] },
+    { ...payload, consent: false },
+    { ...payload, answers: { ...payload.answers, interest: ["foreign"] } },
+  ])
+    assert.equal(
+      (await app.inject({ method: "POST", url, payload: invalid })).statusCode,
+      422,
+    );
+  event.registrationEnabled = false;
+  assert.equal(
+    (await app.inject({ method: "POST", url, payload })).statusCode,
+    409,
+  );
+  event.registrationEnabled = true;
+  event.sessions[0].date = "2000-01-01";
+  assert.equal(
+    (await app.inject({ method: "POST", url, payload })).statusCode,
+    422,
+  );
+});
