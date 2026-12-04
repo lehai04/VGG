@@ -637,31 +637,7 @@ export function ProgrammeDetailPage({ programme,layout }: { programme: Programme
               ))}
             </p>
           )}
-          {pageContent.section04.careersDisplay === "table" ? (
-            <div className={styles.careerTables}>
-              {[...new Set(careersList.map((item) => item.group))].map((group) => (
-                <div className={styles.careerTableWrap} key={group}>
-                  <table className={styles.careerTable}>
-                    <caption>{t(group ?? pageContent.section04.careerHeading)}</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">{t("Vị trí nghề nghiệp")}</th>
-                        <th scope="col">{t("Nội dung công việc")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {careersList.filter((item) => item.group === group).map((item) => (
-                        <tr key={item.title}>
-                          <th scope="row">{t(item.title)}</th>
-                          <td>{t(item.sub)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ))}
-            </div>
-          ) : <div className={styles.careersLayout}>
+          <div className={styles.careersLayout}>
             <div className={styles.careersGrid}>
               {careersList.map(({ Icon, title, sub, group }, idx) => (
                 <div key={idx} className={styles.careerCard}>
@@ -676,7 +652,7 @@ export function ProgrammeDetailPage({ programme,layout }: { programme: Programme
                 </div>
               ))}
             </div>
-          </div>}
+          </div>
           {pageContent.section04.note && <p>{t(pageContent.section04.note)}</p>}
         </div>
       </section>

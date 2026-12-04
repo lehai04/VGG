@@ -604,63 +604,6 @@
   width: min(900px, 74%);
 }
 
-.careerTables {
-  display: grid;
-  gap: 28px;
-  margin-top: 28px;
-}
-
-.careerTableWrap {
-  min-width: 0;
-  overflow-x: auto;
-  border: 1px solid #dce2e9;
-  border-radius: 10px;
-  background: #fff;
-}
-
-.careerTable {
-  width: 100%;
-  border-collapse: collapse;
-  color: #52627d;
-  text-align: left;
-}
-
-.careerTable caption {
-  padding: 20px;
-  background: #fff;
-  color: #0f2844;
-  font-size: var(--text-18);
-  font-weight: 700;
-  text-align: left;
-}
-
-.careerTable th,
-.careerTable td {
-  padding: 16px 20px;
-  border-top: 1px solid #dce2e9;
-  vertical-align: top;
-  line-height: 1.6;
-  overflow-wrap: break-word;
-}
-
-.careerTable thead {
-  background: #f8fafc;
-  color: #0f2844;
-}
-
-.careerTable tbody th {
-  width: 36%;
-  color: #0f2844;
-  font-weight: 600;
-}
-
-@media (max-width: 640px) {
-  .careerTable th,
-  .careerTable td {
-    padding: 12px;
-  }
-}
-
 @media (min-width: 1025px) {
   .audienceGrid.audienceThreeColumns {
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -175,7 +175,6 @@ export type ProgrammePageContent = {
     intro?: string;
     note?: string;
     careers: readonly { title: string; sub: string; group?: string }[];
-    careersDisplay?: "table";
   };
   section05: {
     sectionNumber: "05";
