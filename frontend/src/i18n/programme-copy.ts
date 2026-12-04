@@ -6,6 +6,8 @@ export async function loadProgrammeCopy(id: string): Promise<CopyDictionary | un
 }
 
 const programmeDictionaries: Record<string, () => Promise<{ default: Record<string, string> }>> = {
+  "tam-ly-hoc": () => import("./workbook/tam-ly-hoc.json"),
+  "truyen-thong-da-phuong-tien": () => import("./workbook/truyen-thong-da-phuong-tien.json"),
   "cong-nghe-sinh-hoc": () => import("./workbook/cong-nghe-sinh-hoc.json"),
   "cong-nghe-thong-tin": () => import("./workbook/cong-nghe-thong-tin.json"),
   "ke-toan": () => import("./workbook/ke-toan.json"),

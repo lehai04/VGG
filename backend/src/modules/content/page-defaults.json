@@ -12013,7 +12013,8 @@
     "title": "Tâm lý học",
     "kind": "programme",
     "locales": [
-      "vi"
+      "vi",
+      "en"
     ],
     "defaults": {
       "id": "tam-ly-hoc",
@@ -12436,7 +12437,8 @@
     "title": "Truyền thông đa phương tiện",
     "kind": "programme",
     "locales": [
-      "vi"
+      "vi",
+      "en"
     ],
     "defaults": {
       "id": "truyen-thong-da-phuong-tien",
