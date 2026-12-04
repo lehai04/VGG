@@ -227,6 +227,8 @@ export const programmes = [
   "Mỹ thuật Ứng dụng",
   "Lý luận và Lịch sử Mỹ thuật Ứng dụng",
   "Quản trị Dịch vụ Du lịch và Lữ hành",
+  "Tâm lý học",
+  "Truyền thông đa phương tiện",
   "Quản trị Khách sạn",
 ] as const;
 

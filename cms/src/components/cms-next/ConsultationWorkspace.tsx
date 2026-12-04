@@ -109,9 +109,10 @@ export function ConsultationWorkspace({
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
-  useEffect(() => {
+  function updateFilter(update: (current: typeof filter) => typeof filter) {
     setSelectedIds(new Set());
-  }, [filter]);
+    setFilter(update);
+  }
   const visibleIds = data?.consultations.map((item) => item.id) ?? [];
   const allVisibleSelected =
     visibleIds.length > 0 && visibleIds.every((id) => selectedIds.has(id));
@@ -281,7 +282,7 @@ export function ConsultationWorkspace({
         onSubmit={(event) => {
           event.preventDefault();
           setLoading(true);
-          setFilter((current) => ({ ...current, search, page: 1 }));
+          updateFilter((current) => ({ ...current, search, page: 1 }));
         }}
       >
         <label className={styles.searchField}>
@@ -300,7 +301,7 @@ export function ConsultationWorkspace({
             value={filter.status}
             onChange={(event) => {
               setLoading(true);
-              setFilter((current) => ({
+              updateFilter((current) => ({
                 ...current,
                 status: event.target.value,
                 page: 1,
@@ -321,7 +322,7 @@ export function ConsultationWorkspace({
             value={filter.assigned}
             onChange={(event) => {
               setLoading(true);
-              setFilter((current) => ({
+              updateFilter((current) => ({
                 ...current,
                 assigned: event.target.value,
                 page: 1,
@@ -338,7 +339,7 @@ export function ConsultationWorkspace({
             checked={filter.due === "1"}
             onChange={(event) => {
               setLoading(true);
-              setFilter((current) => ({
+              updateFilter((current) => ({
                 ...current,
                 due: event.target.checked ? "1" : "",
                 page: 1,
@@ -469,7 +470,7 @@ export function ConsultationWorkspace({
               page={filter.page}
               onChange={(page) => {
                 setLoading(true);
-                setFilter((current) => ({ ...current, page }));
+                updateFilter((current) => ({ ...current, page }));
               }}
             />
           </>

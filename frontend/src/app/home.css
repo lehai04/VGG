@@ -28,7 +28,7 @@
 .home-page .editorialAccordionItem > button {
   width: 100%;
   min-height: 76px;
-  padding: 0;
+  padding: 20px 0;
   display: grid;
   grid-template-columns: 50px minmax(0, 1fr) 36px;
   align-items: center;
@@ -48,6 +48,9 @@
   letter-spacing: 0.08em;
 }
 .home-page .editorialAccordionItem > button > strong {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
   font-family: var(--font-sans);
   font-size: clamp(16px, 1.45vw, 22px);
   font-weight: 700;

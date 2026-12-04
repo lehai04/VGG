@@ -32,6 +32,8 @@ export function AdmissionsReference({
   const { locale } = useLocale();
   const t = useWebsiteCopy();
   const bannerHtml = html
+    .replace('Thạc sĩ · dữ liệu tuyển sinh 2027', 'Thạc sĩ')
+    .replace('Tiến sĩ · thông báo hiện có năm 2026', 'Tiến sĩ')
     .replace('</div></div></div><div class="wrap notice-documents">', `</div>${nextMoveActive ? nextMovePromoHtml(locale) : ""}</div></div><div class="wrap notice-documents">`)
     .replace(/(<a href="#hoc-phi-hoc-bong">[^<]*<\/a>)/, `$1<a href="#dang-ky-bo-sung-kien-thuc">${knowledgeSectionTitle(locale)}</a>`)
     .replace('<section id="ho-so-du-tuyen"', `${knowledgeRegistrationSection(locale)}<section id="ho-so-du-tuyen"`)

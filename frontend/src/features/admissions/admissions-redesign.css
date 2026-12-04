@@ -496,6 +496,7 @@
   border: 1px solid #d9dfe8;
 }
 .admissions-reference .admission-step-04 .fee-panel select {
+  --select-chevron: var(--select-chevron-on-light);
   background: #fff;
   color: #192342;
   border-color: #bdc7d6;

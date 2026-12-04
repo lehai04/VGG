@@ -1,0 +1,19 @@
+BẢN CHANGE / NỘI DUNG DEPLOY VGG — 02/12/2026
+Phiên bản: 90691d9 (main). Phạm vi: form đăng ký học bổ sung kiến thức.
+
+Nội dung
+- Sửa lỗi báo sai định dạng với PDF có xuống dòng, khoảng trắng hoặc BOM ở đầu tệp. Website và API dùng chung bộ nhận diện; giữ giới hạn 3 MB và hỗ trợ PDF, JPG/JPEG, PNG.
+- Bỏ phần chọn “Buổi học” khỏi form; đổi tiêu đề mục thành “Học phần bổ sung”. Lịch mặc định được gửi tự động để giữ tương thích API.
+- Bổ sung kiểm thử nhận diện tệp và cập nhật tài liệu change. Đã kiểm tra file PDF gặp lỗi; build backend, TypeScript frontend, lint và 4 kiểm thử đều đạt.
+
+Triển khai
+- Cập nhật mã nguồn và build lại frontend/backend từ cùng revision; không có migration database mới.
+- Kiểm tra chọn PDF có xuống dòng ở đầu, gửi hồ sơ và hiển thị trong CMS. Form không còn yêu cầu chọn buổi học.
+- Đảm bảo backend và database đang chạy để tải mã bảo mật và tiếp nhận hồ sơ. Lỗi mã bảo mật đã được khắc phục bằng khởi động lại dịch vụ local, không thay đổi cơ chế xác thực.
+
+File đã sửa / bổ sung trong commit
+- backend/src/modules/knowledge/attachment-type.ts
+- backend/src/modules/knowledge/public.ts
+- backend/tests/knowledge-attachment-type.test.mjs
+- frontend/src/features/admissions/KnowledgeRegistrationForm.tsx
+- docs/DEPLOY_CHANGES_2026-11-30_TO_2026-12-01.txt

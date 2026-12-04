@@ -94,7 +94,7 @@
 }
 .filters {
   display: grid;
-  grid-template-columns: minmax(280px, 1fr) 225px 225px auto;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)) auto;
   gap: 12px;
   padding: 14px;
   border: 1px solid #dde0e6;
@@ -103,6 +103,7 @@
 }
 .search {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 12px;
   padding: 0 17px;
@@ -111,6 +112,7 @@
   background: #fff;
 }
 .search svg {
+  flex-shrink: 0;
   width: 19px;
   color: #858a96;
 }
@@ -363,6 +365,7 @@
 }
 .pagination {
   display: flex;
+  flex-wrap: wrap;
   margin-top: 36px;
   align-items: center;
   justify-content: center;
@@ -433,6 +436,10 @@
   font-size: var(--text-18);
 }
 .modal header button {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
   width: 38px;
   height: 38px;
   border: 0;

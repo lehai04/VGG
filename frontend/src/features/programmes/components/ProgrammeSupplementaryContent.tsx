@@ -55,7 +55,7 @@ export function ProgrammeAdmissions({
   besideImage?: boolean;
 }) {
   const t = useWebsiteCopy();
-  const content = blocks ?? [
+  const content: readonly ProgrammeInformationBlock[] = blocks ?? [
     {
       title: "Ngành tốt nghiệp có phù hợp?",
       paragraphs: [
@@ -94,7 +94,7 @@ export function ProgrammeAdmissions({
   const other = content.filter(
     (block) => !eligibility.includes(block) && !cards.includes(block) && block !== bridge,
   );
-  const bridgePanel = bridge && (
+  const bridgePanel = bridge && (bridge.collapsible ? <InformationBlock block={bridge} /> : (
     <article className={styles.bridgePanel}>
       <h3>{t(bridge.title)}</h3>
       {bridge.paragraphs
@@ -128,7 +128,7 @@ export function ProgrammeAdmissions({
         {t("Tư vấn về ngành đầu vào ↗")}
       </Link>
     </article>
-  );
+  ));
   return (
     <>
     <div className={`${styles.admissions} ${besideImage ? styles.besideImage : ""}`} aria-label="Điều kiện dự tuyển và bổ sung kiến thức">
@@ -176,7 +176,7 @@ export function ProgrammeSemesterPlan({
     <details className={styles.block}>
       <summary>{t(plan.heading)}</summary>
       <div className={styles.blockBody}>
-        <p>{t(plan.intro)}</p>
+        {plan.intro && <p>{t(plan.intro)}</p>}
         {plan.items.map((semester) => (
           <section className={styles.semester} key={semester.title} aria-label={t(semester.title)}>
             <h3>{t(semester.title)}</h3>

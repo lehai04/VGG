@@ -1,4 +1,6 @@
 import { getKhoaHocMoiTruongCurricula } from "./programmes/khoa-hoc-moi-truong";
+import { getTamLyHocCurricula } from "./programmes/tam-ly-hoc";
+import { getTruyenThongDaPhuongTienCurricula } from "./programmes/truyen-thong-da-phuong-tien";
 import { getQuanTriKinhDoanhCurricula } from "./programmes/quan-tri-kinh-doanh";
 import { getKinhDoanhThuongMaiCurricula } from "./programmes/kinh-doanh-thuong-mai";
 import { getTaiChinhNganHangCurricula } from "./programmes/tai-chinh-ngan-hang";
@@ -112,6 +114,8 @@ export function getProgrammeCurricula(programme: Programme): CurriculumTrack[] {
     });
   }
   if(programme.curriculaPending)return [];
+  if (programme.id === "tam-ly-hoc") return getTamLyHocCurricula();
+  if (programme.id === "truyen-thong-da-phuong-tien") return getTruyenThongDaPhuongTienCurricula();
   if (programme.id === "marketing") return getMarketingCurricula();
   if (programme.id === "cong-nghe-thong-tin") return getCongNgheThongTinCurricula();
   if (programme.id === "khoa-hoc-moi-truong") return getKhoaHocMoiTruongCurricula();

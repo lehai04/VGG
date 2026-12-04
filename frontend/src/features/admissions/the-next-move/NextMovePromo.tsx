@@ -11,6 +11,13 @@ export function NextMovePromo({
   active?: boolean;
 }) {
   if (!active) return null;
+  // Only event-listed programmes can be preselected in the event form.
+  const isEventProgramme = programme && event.sessions.some((session) =>
+    session.programs.some(([id]) => id === programme),
+  );
+  const consultationHref = programme && !isEventProgramme
+    ? "#consultation"
+    : `/admissions/the-next-move${programme ? `?programme=${encodeURIComponent(programme)}` : ""}`;
   return (
     <aside className="vgg-event-promo" aria-label="The Next Move">
       <div className="vgg-event-promo__intro">
@@ -31,7 +38,7 @@ export function NextMovePromo({
       </div>
       <Link
         className="vgg-event-promo__action"
-        href={`/admissions/the-next-move${programme ? `?programme=${encodeURIComponent(programme)}` : ""}`}
+        href={consultationHref}
       >
         {programme ? "Đăng ký tư vấn ngành" : "Đăng ký tham dự"}
         <span aria-hidden="true">↗</span>

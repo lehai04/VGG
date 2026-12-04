@@ -596,6 +596,83 @@
   font-weight: 600;
 }
 
+.outcomeItem p + p {
+  margin-top: 12px;
+}
+
+.careerIntro {
+  width: min(900px, 74%);
+}
+
+.careerTables {
+  display: grid;
+  gap: 28px;
+  margin-top: 28px;
+}
+
+.careerTableWrap {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid #dce2e9;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.careerTable {
+  width: 100%;
+  border-collapse: collapse;
+  color: #52627d;
+  text-align: left;
+}
+
+.careerTable caption {
+  padding: 20px;
+  background: #fff;
+  color: #0f2844;
+  font-size: var(--text-18);
+  font-weight: 700;
+  text-align: left;
+}
+
+.careerTable th,
+.careerTable td {
+  padding: 16px 20px;
+  border-top: 1px solid #dce2e9;
+  vertical-align: top;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.careerTable thead {
+  background: #f8fafc;
+  color: #0f2844;
+}
+
+.careerTable tbody th {
+  width: 36%;
+  color: #0f2844;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .careerTable th,
+  .careerTable td {
+    padding: 12px;
+  }
+}
+
+@media (min-width: 1025px) {
+  .audienceGrid.audienceThreeColumns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .careerIntro {
+    width: 100%;
+  }
+}
+
 .highlightIconBox {
   width: 46px;
   height: 46px;
@@ -1096,6 +1173,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
   padding: 12px 14px;
   cursor: pointer;
   background: #ffffff;
@@ -1105,6 +1183,7 @@
 
 .moduleTitleRow {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 10px;
   font-size: var(--text-14);
@@ -1112,6 +1191,10 @@
 }
 
 .moduleCredits {
+  flex-shrink: 0;
+  max-width: 45%;
+  justify-content: flex-end;
+  text-align: end;
   font-size: var(--text-12);
   font-weight: 600;
   color: #334155;
@@ -1138,7 +1221,8 @@
 .courseItem {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 16px;
   font-size: var(--text-14);
   padding: 6px 0;
   border-bottom: 1px dashed #f1f5f9;
@@ -1150,6 +1234,10 @@
 
 .courseName {
   color: #334155;
+}
+
+.courseItem > div {
+  min-width: 0;
 }
 
 .courseEnglish {
@@ -1239,6 +1327,7 @@
 }
 
 .courseCredit {
+  flex-shrink: 0;
   font-size: var(--text-12);
   font-weight: 600;
   color: #64748b;
@@ -1279,6 +1368,7 @@
 }
 
 .moduleChevron {
+  flex-shrink: 0;
   transform: rotate(0deg);
   transition: transform 0.2s ease;
   color: #8b1d2c;
@@ -1433,6 +1523,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
   padding: 18px 20px;
   font-size: var(--text-14);
   font-weight: 600;
@@ -1458,6 +1549,7 @@
 }
 
 .faqChevron {
+  flex-shrink: 0;
   color: #94a3b8;
   transition: transform 0.2s ease;
 }

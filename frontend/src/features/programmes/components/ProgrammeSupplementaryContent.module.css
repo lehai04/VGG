@@ -85,6 +85,7 @@
   width: 100%;
   min-width: 0;
   padding: 12px;
+  padding-inline-end: 40px;
   border: 1px solid #dce2e9;
   border-radius: 6px;
   background: #fff;
@@ -237,6 +238,11 @@
   content: "+";
   position: absolute;
   right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  line-height: 1;
+  text-align: center;
   color: #c8102e;
   font-size: 22px;
   font-weight: 400;

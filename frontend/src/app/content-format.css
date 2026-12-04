@@ -2,9 +2,43 @@
    Keep controls, navigation, table values and footer layouts in their own components. */
 
 /* Intrinsic sizing prevents long content and native controls widening grids. */
+:root {
+  --select-chevron-on-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f2251' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --select-chevron-on-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
 #main-content :is(input, select, textarea) {
   min-width: 0;
   max-width: 100%;
+}
+
+/* Native arrows sit against the border regardless of text padding. Draw one
+   inset chevron for single-value selects, preserving existing SVG controls. */
+#main-content select:not([multiple]):not([size]):not(:has(+ svg, + .consultationSelectArrow)) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-inline-end: calc(var(--select-chevron-inset, 16px) + 32px);
+  background-image: var(--select-chevron, var(--select-chevron-on-light));
+  background-repeat: no-repeat;
+  background-position: right var(--select-chevron-inset, 16px) center;
+  background-size: 16px 16px;
+}
+
+#main-content .contact select {
+  --select-chevron: var(--select-chevron-on-dark);
+}
+
+@media (forced-colors: active) {
+  #main-content select:not([multiple]):not([size]):not(:has(+ svg, + .consultationSelectArrow)) {
+    -webkit-appearance: auto;
+    appearance: auto;
+    background-image: none;
+  }
+}
+
+/* Keep action icons legible when their label wraps in a narrow column. */
+#main-content :is(a, button, summary) > svg {
+  flex-shrink: 0;
 }
 #main-content :is(button, a, input, select, textarea, summary):focus-visible {
   outline: 3px solid #385a9b;

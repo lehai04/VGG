@@ -1,4 +1,6 @@
 import { withProgrammeImages } from "./programmes/images";
+import { tamLyHocProgramme, tamLyHocPageContent } from "./programmes/tam-ly-hoc";
+import { truyenThongDaPhuongTienProgramme, truyenThongDaPhuongTienPageContent } from "./programmes/truyen-thong-da-phuong-tien";
 import type { programmeSharedContent } from "./programmes/shared-content";
 import type { CurriculumGroup } from "./curricula";
 import {
@@ -82,6 +84,7 @@ export type ProgrammeOrientation = (typeof programmeOrientations)[number];
 
 export type ProgrammeInformationBlock = {
   title: string;
+  collapsible?: boolean;
   paragraphs?: readonly string[];
   points?: readonly string[];
   groups?: readonly ProgrammeInformationBlock[];
@@ -172,6 +175,7 @@ export type ProgrammePageContent = {
     intro?: string;
     note?: string;
     careers: readonly { title: string; sub: string; group?: string }[];
+    careersDisplay?: "table";
   };
   section05: {
     sectionNumber: "05";
@@ -260,6 +264,8 @@ export function getProgrammeTuition(programme: Programme) {
    ========================================================= */
 
 export const programmes: Programme[] = [
+  { ...tamLyHocProgramme, pageContent: tamLyHocPageContent },
+  { ...truyenThongDaPhuongTienProgramme, pageContent: truyenThongDaPhuongTienPageContent },
   { ...congNgheThongTinProgramme, pageContent: congNgheThongTinPageContent },
   { ...marketingProgramme, pageContent: marketingPageContent },
   { ...khoaHocMoiTruongProgramme, pageContent: khoaHocMoiTruongPageContent },

@@ -520,13 +520,17 @@ export function ProgrammeDetailPage({ programme,layout,nextMoveActive = false }:
                 <span>{t(pageContent.section02.outcomesHeading)}</span>
                 <span className={styles.outcomesToggle} aria-hidden="true" />
               </summary>
-              <p className={styles.outcomesIntro}>{t(pageContent.section02.learningOutcomes.intro)}</p>
+              {pageContent.section02.learningOutcomes.intro && (
+                <p className={styles.outcomesIntro}>{t(pageContent.section02.learningOutcomes.intro)}</p>
+              )}
               <div className={styles.outcomesGrid}>
                 {pageContent.section02.learningOutcomes.items.map((outcome) => (
                   <article className={styles.outcomeItem} key={`${outcome.code}-${outcome.title}`}>
                     <span className={styles.outcomeCode}>{t(outcome.code.replace(/^PLO/i, ""))}</span>
                     {outcome.title && <h3>{t(outcome.title)}</h3>}
-                    <p>{t(outcome.text)}</p>
+                    {outcome.text.split(/\n+/).filter(Boolean).map((paragraph, index) => (
+                      <p key={index}>{t(paragraph)}</p>
+                    ))}
                   </article>
                 ))}
               </div>
@@ -573,7 +577,7 @@ export function ProgrammeDetailPage({ programme,layout,nextMoveActive = false }:
               </div>
             </figure>
           )}
-          {audienceList.length > 0 && <div className={styles.audienceGrid}>
+          {audienceList.length > 0 && <div className={`${styles.audienceGrid} ${audienceList.length > 3 ? styles.audienceThreeColumns : ""}`}>
             {audienceList.map((item, idx) => (
               <article key={idx} className={styles.audienceCard}>
                 {item.image && (
@@ -608,7 +612,7 @@ export function ProgrammeDetailPage({ programme,layout,nextMoveActive = false }:
       {/* ────────────────────────────────────────────────────────
           04 / CƠ HỘI NGHỀ NGHIỆP VÀ PHÁT TRIỂN
           ──────────────────────────────────────────────────────── */}
-      {(careersList.length > 0) && (
+      {(careersList.length > 0 || pageContent.section04.intro || pageContent.section04.headline) && (
       <section id="nghe-nghiep" data-content-path="pageContent.section04.careerImage" className={styles.sectionCareers} aria-labelledby="sec-04-title">
         <Image
           className={styles.careersBackground}
@@ -629,8 +633,38 @@ export function ProgrammeDetailPage({ programme,layout,nextMoveActive = false }:
           {pageContent.section04.headline && (
             <h3 data-section-subtitle className={styles.contentHeadline}>{t(pageContent.section04.headline)}</h3>
           )}
-          {pageContent.section04.intro && <p>{t(pageContent.section04.intro)}</p>}
-          <div className={styles.careersLayout}>
+          {pageContent.section04.intro && (
+            <p className={styles.careerIntro}>
+              {pageContent.section04.intro.split("\n").map((line, index) => (
+                <span key={index}>{index > 0 && <br />}{t(line)}</span>
+              ))}
+            </p>
+          )}
+          {pageContent.section04.careersDisplay === "table" ? (
+            <div className={styles.careerTables}>
+              {[...new Set(careersList.map((item) => item.group))].map((group) => (
+                <div className={styles.careerTableWrap} key={group}>
+                  <table className={styles.careerTable}>
+                    <caption>{t(group ?? pageContent.section04.careerHeading)}</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{t("Vị trí nghề nghiệp")}</th>
+                        <th scope="col">{t("Nội dung công việc")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {careersList.filter((item) => item.group === group).map((item) => (
+                        <tr key={item.title}>
+                          <th scope="row">{t(item.title)}</th>
+                          <td>{t(item.sub)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ))}
+            </div>
+          ) : <div className={styles.careersLayout}>
             <div className={styles.careersGrid}>
               {careersList.map(({ Icon, title, sub, group }, idx) => (
                 <div key={idx} className={styles.careerCard}>
@@ -645,7 +679,7 @@ export function ProgrammeDetailPage({ programme,layout,nextMoveActive = false }:
                 </div>
               ))}
             </div>
-          </div>
+          </div>}
           {pageContent.section04.note && <p>{t(pageContent.section04.note)}</p>}
         </div>
       </section>
@@ -704,7 +738,7 @@ export function ProgrammeDetailPage({ programme,layout,nextMoveActive = false }:
             {/* Right: Modules Accordion */}
             <div className={styles.curriculumRight}>
               {currentTrack?.subtitle && <p>{t(currentTrack.subtitle)}</p>}
-              <p className={styles.curriculumIntro}>{t(curriculumIntroText)}</p>
+              {curriculumIntroText && <p className={styles.curriculumIntro}>{t(curriculumIntroText)}</p>}
 
               {(currentTrack?.notes ?? pageContent.section05.notes)?.map((note) => (
                 <p key={note}>{t(note)}</p>

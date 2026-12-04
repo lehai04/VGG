@@ -201,6 +201,8 @@ test("Marketing financial and academic requirements do not leak into other progr
         "ngon-ngu-anh",
         "quan-he-cong-chung",
         "quan-ly-tai-nguyen-moi-truong",
+        "tam-ly-hoc",
+        "truyen-thong-da-phuong-tien",
       ].includes(p.id),
   )) {
     assert.equal(programme.pageContent.fees, undefined, programme.id);
@@ -640,6 +642,44 @@ test("English and PR preserve track-specific credits, admission and source omiss
     pr.pageContent.faq.faqs[2].answer,
     pr.pageContent.section03.requirements[0].paragraphs[0],
   );
+});
+
+test("Psychology and Multimedia preserve the supplied degree, tracks and admission requirements", () => {
+  const psychology = programmes.find((p) => p.id === "tam-ly-hoc");
+  const multimedia = programmes.find((p) => p.id === "truyen-thong-da-phuong-tien");
+  for (const [programme, code, credits, courseCounts, outcomes] of [
+    [psychology, "310401", [53, 60], [24, 23], 6],
+    [multimedia, "320104", [50, 60], [23, 22], 10],
+  ]) {
+    assert.equal(programme.degree, "Thạc sĩ");
+    assert.equal(programme.code, code);
+    assert.match(programme.tuition, /Chưa có thông tin/);
+    assert.equal(programme.pageContent.fees, undefined);
+    assert.equal(programme.pageContent.section02.learningOutcomes.items.length, outcomes);
+    assert.deepEqual(programme.pageContent.section05.trackCredits, credits.map((c) => `${c} tín chỉ`));
+    const tracks = getProgrammeCurricula(programme);
+    assert.deepEqual(tracks.map((t) => t.orientation), ["Ứng dụng", "Nghiên cứu"]);
+    assert.deepEqual(tracks.map((t) => getCurriculumCourses(t.groups).length), courseCounts);
+    // Elective options are a menu; only the required allocation counts toward the degree.
+    assert.deepEqual(tracks.map((t) => t.groups.reduce((sum, g) => sum + Number(g.totalCreditsLabel.match(/\d+/)[0]), 0)), credits);
+    assert.ok(getProgrammeGraduationRequirements(programme).length);
+  }
+  const pt = getProgrammeCurricula(psychology);
+  assert.deepEqual(pt.map((t) => t.generalFacts[0].value), ["20 tháng", "20 tháng"]);
+  assert.deepEqual(pt.map((t) => t.generalFacts[1].value), ["5 học kỳ", "5 học kỳ"]);
+  assert.deepEqual(getCurriculumCourses(pt[0].groups).slice(-2).map((c) => [c.code, c.credits]), [["81PSYG7236", 6], ["81PSYG7246", 6]]);
+  assert.deepEqual(getCurriculumCourses(pt[1].groups).slice(-1).map((c) => [c.code, c.credits]), [["81PSYT72315", 15]]);
+  const admissions = JSON.stringify(psychology.pageContent.section03.requirements);
+  assert.match(admissions, /9–12 tín chỉ/);
+  assert.match(admissions, /3 tháng/);
+  assert.match(admissions, /bài luận cá nhân/);
+  const mt = getProgrammeCurricula(multimedia);
+  assert.deepEqual(mt.map((t) => t.semesters.items.map((s) => getCurriculumCourses(s.groups).reduce((sum, c) => sum + c.credits, 0))), [[17, 18, 15], [17, 15, 13, 15]]);
+  assert.deepEqual(mt.map((t) => t.generalFacts[0].value), ["18 tháng", "24 tháng"]);
+  assert.match(JSON.stringify(multimedia.pageContent.section03.requirements), /tối đa 9 tín chỉ/);
+  assert.match(JSON.stringify(multimedia.pageContent.section03.requirements), /IELTS · 4.0–5.0 · 5.5–6.5/);
+  assert.match(getProgrammeGraduationRequirements(multimedia).join(" "), /ít nhất một bài báo/);
+  assert.ok(mt.every((t) => getCurriculumCourses(t.groups).some((c) => c.name === "Trải nghiệm thực tế quốc tế" && c.credits === 2)));
 });
 
 test("Every programme has local imagery with appropriate source attribution", () => {

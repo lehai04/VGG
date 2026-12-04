@@ -120,6 +120,8 @@ export const programmeImageLibrary = {
   },
 } as const;
 export const programmeImageSelections = {
+  "tam-ly-hoc": ["classroom", "management", "classroom"],
+  "truyen-thong-da-phuong-tien": ["communication", "coding", "marketing"],
   "cong-nghe-thong-tin": ["coding", "management", "coding"],
   marketing: ["marketing", "management", "commerce"],
   "khoa-hoc-moi-truong": ["energyLab", "forest", "water"],

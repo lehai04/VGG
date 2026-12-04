@@ -981,6 +981,7 @@
   margin-bottom: 9px;
 }
 .admissions-reference .fee-panel select {
+  --select-chevron: var(--select-chevron-on-dark);
   display: block;
   width: 100%;
   border: 1px solid #ffffff35;
@@ -988,7 +989,7 @@
   background: #25304e;
   color: white;
   font-size: var(--text-12);
-  padding: 13px 12px;
+  padding: 13px 40px 13px 12px;
 }
 .admissions-reference .fee-panel select option {
   background: white;
