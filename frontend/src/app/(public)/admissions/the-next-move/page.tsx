@@ -7,9 +7,9 @@ import { withPageSeo } from "@/lib/page-seo";
 
 export async function generateMetadata() {
   return withPageSeo({
-    title: "The Next Move | Info Session Thạc sĩ 2027",
+    title: "The Next Move | Info Session Thạc sĩ Đợt 1/2027",
     description:
-      "Đăng ký chuỗi tư vấn trực tuyến Thạc sĩ Đợt 1/2027 vào ngày 06, 13 và 20/12/2026 cùng Viện Sau đại học Văn Lang.",
+      "Đăng ký tư vấn Thạc sĩ Đợt 1/2027: ngày 13 và 20/12/2026 lúc 13:30–15:00, ngày 18/12/2026 lúc 19:30–21:00 (giờ Việt Nam) cùng Viện Sau đại học Văn Lang.",
   });
 }
 async function requestTime() {

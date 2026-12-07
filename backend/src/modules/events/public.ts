@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "../../shared/database/prisma.js";
 import { fail, ok } from "../../shared/http/response.js";
 import event from "./next-move.json" with { type: "json" };
+import { isNextMoveSessionOpen } from "./next-move-schedule.js";
 
 const programmes = new Set(
   event.sessions.flatMap((session) => session.programs.map(([id]) => id)),
@@ -105,7 +106,7 @@ export async function eventPublicRoutes(app: FastifyInstance) {
             );
       if (
         Date.now() > Date.parse(event.closesAt) ||
-        data.sessionIds.some((id) => Date.now() > Date.parse(`${id}T08:00:00Z`))
+        data.sessionIds.some((id) => !isNextMoveSessionOpen(id, Date.now()))
       )
         return fail(
           reply,

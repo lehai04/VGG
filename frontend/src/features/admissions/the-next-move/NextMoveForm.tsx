@@ -5,13 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "@/i18n/components/LocalizedLink";
 import event from "../../../../../backend/src/modules/events/next-move.json";
+import { isNextMoveSessionOpen as sessionOpen, nextMoveDatesLabel, nextMoveScheduleLabel } from "../../../../../backend/src/modules/events/next-move-schedule";
 import styles from "../KnowledgeRegistration.module.css";
 import own from "./next-move.module.css";
 
 const consentText =
   "Tôi đồng ý để Viện Sau đại học Văn Lang sử dụng thông tin tôi cung cấp để tiếp nhận đăng ký, gửi thông tin tham dự và tư vấn về kỳ tuyển sinh này.";
 const programmes = event.sessions.flatMap((session) => session.programs);
-const sessionOpen = (id: string, now: number) => now <= Date.parse(`${id}T08:00:00Z`);
 
 export function NextMoveForm({ initialNow }: { initialNow: number }) {
   const params = useSearchParams();
@@ -114,7 +114,7 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
         </Link>
         <section className={`${styles.hero} ${own.hero}`}>
           <div>
-            <p>Info Session · Thạc sĩ Đợt 1/2027</p>
+            <p>{event.label}</p>
             <h1>The Next Move</h1>
             <p className={own.intro}>
               Tìm hiểu ngành học, trao đổi với đại diện các Khoa và nhận hướng dẫn chuẩn bị hồ sơ
@@ -135,23 +135,31 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
         </section>
         <div className={own.facts}>
           <span>
-            <strong>06, 13 và 20/12/2026</strong> · Chủ nhật
+            <strong>{nextMoveDatesLabel()}/12/2026</strong>
           </span>
-          <span>13:30–15:00 · Giờ Việt Nam</span>
-          <span>Trực tuyến</span>
+          <span>{nextMoveScheduleLabel()}</span>
         </div>
+        <section className={own.scheduleSection} aria-labelledby="next-move-schedule-title">
+          <h2 id="next-move-schedule-title">Lịch tư vấn và lý do xếp nhóm</h2>
+          <p>Ngày 13 và 20/12 từ 13:30–15:00. Ngày 18/12 từ 19:30–21:00, giờ Việt Nam.</p>
+          <div className={own.scheduleTableWrap}>
+            <table className={own.scheduleTable}>
+              <thead><tr><th scope="col">Ngày</th><th scope="col">Nhóm ngành và nội dung</th><th scope="col">Lý do xếp lịch</th></tr></thead>
+              <tbody>
+                {event.sessions.map((session) => (
+                  <tr key={session.id}>
+                    <th scope="row"><time dateTime={session.startsAt}>{session.day}/12</time><small>{session.time}</small></th>
+                    <td>{session.summary}</td>
+                    <td>{session.reason}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className={own.scheduleNote}>* {event.scheduleNote}</p>
+        </section>
         <div className={own.layout}>
           <aside className={own.sidebar} aria-label="Lịch tư vấn và hỗ trợ">
-            <section className={styles.support}>
-              <h2>Lịch tư vấn</h2>
-              {event.sessions.map((session) => (
-                <article key={session.id} className={own.session}>
-                  <time dateTime={session.id}>{session.day}/12/2026</time>
-                  <h3>{session.title}</h3>
-                  <p>{session.summary}</p>
-                </article>
-              ))}
-            </section>
             <figure className={styles.support}>
               <Image
                 src="/images/the-next-move/community.webp"
@@ -270,7 +278,7 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
                   </label>
                   {suggested && sessionOpen(suggested.id, now) ? (
                     <div className={own.suggestion}>
-                      Ngành này được tư vấn ngày {suggested.day}/12.
+                      Ngành này được tư vấn ngày {suggested.day}/12, {suggested.time} (giờ Việt Nam).
                       {!sessions.includes(suggested.id) ? (
                         <button
                           type="button"
@@ -307,7 +315,7 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
                             }
                           />
                           <span>
-                            <strong>{session.day}/12</strong>
+                            <strong>{session.day}/12 · {session.time}</strong>
                             <small>
                               {session.short}
                               {!sessionOpen(session.id, now) ? " · Đã kết thúc" : ""}

@@ -4,59 +4,121 @@
   "closesAt": "2026-12-20T08:00:00Z",
   "sessions": [
     {
-      "id": "2026-12-06",
-      "day": "06",
+      "id": "2026-12-13",
+      "day": "13",
       "title": "Kinh doanh, tài chính và luật",
-      "summary": "Quản trị, thương mại, logistics, tài chính, kế toán và luật kinh tế.",
+      "summary": "Quản trị kinh doanh, kinh doanh thương mại, logistics và quản lý chuỗi cung ứng, tài chính ngân hàng, kế toán và luật kinh tế",
       "short": "Kinh doanh và luật",
       "programs": [
-        ["quan-tri-kinh-doanh", "Quản trị kinh doanh"],
-        ["kinh-doanh-thuong-mai", "Kinh doanh thương mại"],
+        [
+          "quan-tri-kinh-doanh",
+          "Quản trị kinh doanh"
+        ],
+        [
+          "kinh-doanh-thuong-mai",
+          "Kinh doanh thương mại"
+        ],
         [
           "logistics-va-quan-ly-chuoi-cung-ung",
           "Logistics và Quản lý chuỗi cung ứng"
         ],
-        ["tai-chinh-ngan-hang", "Tài chính – Ngân hàng"],
-        ["ke-toan", "Kế toán"],
-        ["luat-kinh-te", "Luật Kinh tế"]
-      ]
+        [
+          "tai-chinh-ngan-hang",
+          "Tài chính – Ngân hàng"
+        ],
+        [
+          "ke-toan",
+          "Kế toán"
+        ],
+        [
+          "luat-kinh-te",
+          "Luật Kinh tế"
+        ]
+      ],
+      "time": "13:30–15:00",
+      "startsAt": "2026-12-13T13:30:00+07:00",
+      "endsAt": "2026-12-13T15:00:00+07:00",
+      "reason": "Các ngành cùng buổi có chung nhóm ứng viên quan tâm quản trị và vận hành doanh nghiệp. Tư vấn riêng cho ứng viên Logistics trước mốc bổ sung kiến thức 07/12."
     },
     {
-      "id": "2026-12-13",
-      "day": "13",
+      "id": "2026-12-18",
+      "day": "18",
       "title": "STEM, truyền thông và mỹ thuật",
-      "summary": "Kỹ thuật, kiến trúc, CNTT, môi trường, công nghệ sinh học, truyền thông và mỹ thuật.",
+      "summary": "Các ngành thuộc khối STEM, Quan hệ công chúng, Marketing, Mỹ thuật ứng dụng, Lý luận và lịch sử mỹ thuật ứng dụng",
       "short": "STEM, truyền thông, mỹ thuật",
       "programs": [
-        ["ky-thuat-moi-truong", "Kỹ thuật môi trường"],
+        [
+          "ky-thuat-moi-truong",
+          "Kỹ thuật môi trường"
+        ],
         [
           "quan-ly-tai-nguyen-va-moi-truong",
           "Quản lý tài nguyên và môi trường"
         ],
-        ["cong-nghe-sinh-hoc", "Công nghệ sinh học"],
-        ["ky-thuat-o-to", "Kỹ thuật ô tô"],
-        ["ky-thuat-xay-dung", "Kỹ thuật xây dựng"],
-        ["kien-truc", "Kiến trúc"],
-        ["cong-nghe-thong-tin", "Công nghệ thông tin"],
-        ["quan-he-cong-chung", "Quan hệ công chúng"],
-        ["marketing", "Marketing"],
-        ["my-thuat-ung-dung", "Mỹ thuật ứng dụng"],
+        [
+          "cong-nghe-sinh-hoc",
+          "Công nghệ sinh học"
+        ],
+        [
+          "ky-thuat-o-to",
+          "Kỹ thuật ô tô"
+        ],
+        [
+          "ky-thuat-xay-dung",
+          "Kỹ thuật xây dựng"
+        ],
+        [
+          "kien-truc",
+          "Kiến trúc"
+        ],
+        [
+          "cong-nghe-thong-tin",
+          "Công nghệ thông tin"
+        ],
+        [
+          "quan-he-cong-chung",
+          "Quan hệ công chúng"
+        ],
+        [
+          "marketing",
+          "Marketing"
+        ],
+        [
+          "my-thuat-ung-dung",
+          "Mỹ thuật ứng dụng"
+        ],
         [
           "ly-luan-va-lich-su-my-thuat-ung-dung",
           "Lý luận và Lịch sử mỹ thuật ứng dụng"
         ]
-      ]
+      ],
+      "time": "19:30–21:00",
+      "startsAt": "2026-12-18T19:30:00+07:00",
+      "endsAt": "2026-12-18T21:00:00+07:00",
+      "reason": "Gộp kỹ thuật và môi trường vì ít lượt hỏi. Xếp truyền thông và mỹ thuật giữa tháng để ứng viên còn thời gian chuẩn bị hồ sơ và hỏi về phỏng vấn."
     },
     {
       "id": "2026-12-20",
       "day": "20",
       "title": "Ngoại ngữ, khách sạn và rà soát hồ sơ",
-      "summary": "Ngôn ngữ Anh, Quản trị khách sạn và hỗ trợ hồ sơ cho ứng viên của cả chuỗi.",
+      "summary": "Ngôn ngữ Anh, Quản trị khách sạn",
       "short": "Ngoại ngữ, khách sạn, hồ sơ",
       "programs": [
-        ["ngon-ngu-anh", "Ngôn ngữ Anh"],
-        ["quan-tri-khach-san", "Quản trị khách sạn"]
-      ]
+        [
+          "ngon-ngu-anh",
+          "Ngôn ngữ Anh"
+        ],
+        [
+          "quan-tri-khach-san",
+          "Quản trị khách sạn"
+        ]
+      ],
+      "time": "13:30–15:00",
+      "startsAt": "2026-12-20T13:30:00+07:00",
+      "endsAt": "2026-12-20T15:00:00+07:00",
+      "reason": "Các ngành cùng hướng đến nhóm quan tâm ngoại ngữ và dịch vụ quốc tế. Rà hồ sơ cả chuỗi để ứng viên kịp bổ sung trước 31/12."
     }
-  ]
+  ],
+  "label": "Info Session · Thạc sĩ Đợt 1/2027",
+  "scheduleNote": "26–27/12 cho lịch ôn tiếng Anh đầu vào."
 }
