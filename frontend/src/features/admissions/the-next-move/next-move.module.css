@@ -36,65 +36,6 @@
   color: var(--form-muted);
   font-size: 14px;
 }
-.scheduleSection {
-  margin-block: 24px 32px;
-}
-.scheduleSection h2 {
-  margin-top: 0;
-  color: #202550;
-}
-.scheduleTableWrap {
-  overflow-x: auto;
-  border: 1px solid var(--form-line);
-  border-radius: 12px;
-  background: #fff;
-}
-.scheduleTable {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  line-height: 1.65;
-}
-.scheduleTable th,
-.scheduleTable td {
-  padding: 16px;
-  border: 1px solid var(--form-line);
-  vertical-align: middle;
-}
-.scheduleTable thead {
-  background: #202550;
-  color: #fff;
-}
-.scheduleTable tbody th {
-  width: 12%;
-  color: var(--form-red-text);
-  background: #f5f7fb;
-  white-space: nowrap;
-}
-.scheduleTable td:nth-child(2) {
-  width: 38%;
-  font-weight: 600;
-}
-.scheduleTable small {
-  display: block;
-  color: var(--form-muted);
-  font-weight: 400;
-}
-.scheduleNote {
-  font-size: 13px;
-  font-style: italic;
-  color: var(--form-muted);
-}
-@media (max-width: 700px) {
-  .scheduleTable th,
-  .scheduleTable td {
-    padding: 10px;
-    font-size: 13px;
-  }
-  .scheduleTable tbody th {
-    white-space: normal;
-  }
-}
 .layout {
   display: grid;
   grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr);

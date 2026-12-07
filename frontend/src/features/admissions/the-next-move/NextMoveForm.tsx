@@ -139,27 +139,18 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
           </span>
           <span>{nextMoveScheduleLabel()}</span>
         </div>
-        <section className={own.scheduleSection} aria-labelledby="next-move-schedule-title">
-          <h2 id="next-move-schedule-title">Lịch tư vấn và lý do xếp nhóm</h2>
-          <p>Ngày 13 và 20/12 từ 13:30–15:00. Ngày 18/12 từ 19:30–21:00, giờ Việt Nam.</p>
-          <div className={own.scheduleTableWrap}>
-            <table className={own.scheduleTable}>
-              <thead><tr><th scope="col">Ngày</th><th scope="col">Nhóm ngành và nội dung</th><th scope="col">Lý do xếp lịch</th></tr></thead>
-              <tbody>
-                {event.sessions.map((session) => (
-                  <tr key={session.id}>
-                    <th scope="row"><time dateTime={session.startsAt}>{session.day}/12</time><small>{session.time}</small></th>
-                    <td>{session.summary}</td>
-                    <td>{session.reason}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className={own.scheduleNote}>* {event.scheduleNote}</p>
-        </section>
         <div className={own.layout}>
           <aside className={own.sidebar} aria-label="Lịch tư vấn và hỗ trợ">
+            <section className={styles.support} data-motion="off">
+              <h2>Lịch tư vấn</h2>
+              {event.sessions.map((session) => (
+                <article key={session.id} className={own.session}>
+                  <time dateTime={session.startsAt}>{session.day}/12/2026 · {session.time}</time>
+                  <h3>{session.title}</h3>
+                  <p>{session.summary}</p>
+                </article>
+              ))}
+            </section>
             <figure className={styles.support}>
               <Image
                 src="/images/the-next-move/community.webp"
