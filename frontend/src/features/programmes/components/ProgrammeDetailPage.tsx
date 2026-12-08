@@ -388,7 +388,7 @@ export function ProgrammeDetailPage({ programme,layout }: { programme: Programme
           ["chuong-trinh", "Chương trình"],
           ["hoc-phi", "Học phí"],
           ["faq", "Câu hỏi thường gặp"],
-        ].map(([id, label]) => (
+        ].filter(([id]) => id !== "chuong-trinh" || !programme.curriculumHidden).map(([id, label]) => (
           <a href={`#${id}`} key={id}>
             {t(label)}
           </a>
@@ -678,6 +678,7 @@ export function ProgrammeDetailPage({ programme,layout }: { programme: Programme
       {/* ────────────────────────────────────────────────────────
           05 / KHUNG CHƯƠNG TRÌNH ĐÀO TẠO
           ──────────────────────────────────────────────────────── */}
+      {!programme.curriculumHidden && (
       <section
         id="chuong-trinh"
         className={styles.sectionCurriculum}
@@ -762,6 +763,7 @@ export function ProgrammeDetailPage({ programme,layout }: { programme: Programme
           </div>
         </div>
       </section>
+      )}
 
       <ContentSlot slot="fees"><ProgrammeFees programme={programme} /></ContentSlot>
       {programme.contentApplication?.length ? <section id="ho-so-dang-ky" className={styles.sectionAudience} aria-label="Hồ sơ và quy trình đăng ký"><div className={styles.container}><ProgrammeAdmissions blocks={programme.contentApplication.map((item) => ({ title: item.title, paragraphs: [item.text] }))} /></div></section> : null}

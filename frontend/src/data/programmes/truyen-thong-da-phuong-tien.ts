@@ -11,6 +11,7 @@ export const truyenThongDaPhuongTienProgramme: Programme = {
   field: "Luật, Nhân văn & Truyền thông",
   orientation: "Ứng dụng và nghiên cứu",
   orientations: ["Ứng dụng", "Nghiên cứu"],
+  curriculumHidden: true,
   credits: 50,
   creditsLabel: "50–60",
   duration: "18–24 tháng",
@@ -78,7 +79,7 @@ export const truyenThongDaPhuongTienPageContent: ProgrammePageContent = {
       "Trí tuệ nhân tạo & dữ liệu",
       "Công nghệ truyền thông số",
     ],
-    tags: ["Ứng dụng", "Nghiên cứu"],
+    tags: [],
   },
   section02: {
     ...programmeSharedContent.highlights,

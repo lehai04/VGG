@@ -12539,10 +12539,7 @@
             "ariaLabel": "Tư vấn về chương trình đào tạo"
           },
           "ribbonTitle": "Định hướng đào tạo",
-          "tags": [
-            "Ứng dụng",
-            "Nghiên cứu"
-          ],
+          "tags": [],
           "sectionNumber": "01",
           "overviewTitle": "Tổng quan chương trình",
           "headline": "Làm chủ phương tiện. Kiến tạo giá trị truyền thông.",
@@ -12938,7 +12935,8 @@
             }
           ]
         }
-      }
+      },
+      "curriculumHidden": true
     }
   }
 ]

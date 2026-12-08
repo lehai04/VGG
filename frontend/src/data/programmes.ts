@@ -226,6 +226,8 @@ export type Programme = {
   creditsLabel?: string;
   summary?: string;
   detailsPending?: boolean;
+  /** Ẩn mục chương trình đào tạo khỏi trang chi tiết và thanh điều hướng. */
+  curriculumHidden?: boolean;
   /** Ngành content mới chưa có khung chương trình đã được phê duyệt. */
   curriculaPending?: boolean;
   contentCurriculum?: { name: string; credits: string; group: string; track: "Ứng dụng" | "Nghiên cứu"; note: string }[];
