@@ -104,6 +104,92 @@ test("event definitions validate bilingual content, dates, time ranges and form 
   );
 });
 
+test("section form design preserves typography and support while removing unsafe HTML", () => {
+  const source = definition();
+  source.description =
+    '<p style="color:#d71936;font-weight:300"><strong>Giới thiệu</strong></p><script>alert(1)</script>';
+  source.fields = source.fields.map((field, index) => ({
+    ...field,
+    sectionId: index < 2 ? "contact" : "interest",
+    width: index === 1 ? "half" : "full",
+    labelHtml: `<em>${field.label}</em>`,
+  }));
+  source.formDesign = {
+    scheduleTitle: "Lịch tư vấn",
+    enScheduleTitle: "Counselling schedule",
+    theme: "ocean",
+    accentColor: "#176a91",
+    titleHtml:
+      '<u style="color:#176a91">Đăng ký</u><img src=x onerror=alert(1)>',
+    sections: [
+      { id: "contact", title: "Liên hệ", enTitle: "Contact" },
+      {
+        id: "interest",
+        title: "Mối quan tâm",
+        enTitle: "Interests",
+        showSessions: true,
+      },
+    ],
+    support: {
+      phone: "0988 486 869",
+      email: "support@example.com",
+      imageUrl: "/api/media/events/support.webp",
+      imageAlt: "Hỗ trợ sự kiện",
+      enImageAlt: "Event support",
+      bodyHtml:
+        '<p onclick="alert(1)" style="position:fixed;color:#123456">Liên hệ chúng tôi</p>',
+    },
+  };
+  const parsed = managedEventInput.parse(source);
+  assert.equal(parsed.formDesign.scheduleTitle, "Lịch tư vấn");
+  assert.equal(parsed.formDesign.enScheduleTitle, "Counselling schedule");
+  assert.match(parsed.description, /color:#d71936/);
+  assert.match(parsed.description, /font-weight:300/);
+  assert.doesNotMatch(parsed.description, /script|alert/);
+  assert.match(parsed.formDesign.titleHtml, /<u/);
+  assert.doesNotMatch(parsed.formDesign.titleHtml, /img|onerror/);
+  assert.doesNotMatch(
+    parsed.formDesign.support.bodyHtml,
+    /onclick|position|fixed/,
+  );
+  assert.equal(
+    parsed.formDesign.support.imageUrl,
+    source.formDesign.support.imageUrl,
+  );
+  assert.equal(parsed.fields[1].width, "half");
+  assert.equal(parsed.formDesign.sections[1].showSessions, true);
+  assert.equal(
+    managedEventInput.safeParse({
+      ...source,
+      fields: [{ ...source.fields[0], sectionId: "missing" }],
+    }).success,
+    false,
+  );
+  assert.equal(
+    managedEventInput.safeParse({
+      ...source,
+      formDesign: {
+        ...source.formDesign,
+        support: { imageUrl: "javascript:alert(1)" },
+      },
+    }).success,
+    false,
+  );
+  assert.equal(
+    managedEventInput.safeParse({
+      ...source,
+      formDesign: {
+        ...source.formDesign,
+        sections: source.formDesign.sections.map((s) => ({
+          ...s,
+          showSessions: true,
+        })),
+      },
+    }).success,
+    false,
+  );
+});
+
 test("custom answers reject missing required answers, unknown fields and invalid choices", () => {
   const fields = definition().fields;
   const answers = {
@@ -112,6 +198,14 @@ test("custom answers reject missing required answers, unknown fields and invalid
     interest: ["mba", "it"],
   };
   assert.equal(validateAnswers(fields, answers), true);
+  assert.equal(
+    validateAnswers([{ ...fields[0], type: "rating" }], { name: "5" }),
+    true,
+  );
+  assert.equal(
+    validateAnswers([{ ...fields[0], type: "rating" }], { name: "6" }),
+    false,
+  );
   for (const invalid of [
     { ...answers, name: "" },
     { ...answers, email: "wrong" },
@@ -253,6 +347,43 @@ test("CMS creation → public event → registration → CMS answers, including 
       .statusCode,
     401,
   );
+});
+
+test("text schedules allow registration without selecting a session", async (t) => {
+  const event = {
+    ...definition(),
+    id: randomUUID(),
+    sessions: [],
+    formDesign: {
+      showSessionSelection: false,
+      scheduleHtml: '<p style="color:#d71936"><strong>Lịch tư vấn</strong></p><script>alert(1)</script>',
+      enScheduleHtml: "<p>Counselling schedule</p>",
+    },
+  };
+  const { id: eventId, ...input } = event;
+  const parsed = managedEventInput.parse(input);
+  assert.match(parsed.formDesign.scheduleHtml, /color:#d71936/);
+  assert.doesNotMatch(parsed.formDesign.scheduleHtml, /script|alert/);
+  mock(t, prisma.managedEvent, "findUnique", async () => event);
+  mock(t, prisma.managedEventSubmission, "findUnique", async () => null);
+  let receipt;
+  mock(t, prisma.managedEventSubmission, "upsert", async ({ create }) => {
+    receipt = { ...create, id: randomUUID(), createdAt: new Date() };
+    return receipt;
+  });
+  const app = await buildApp();
+  t.after(() => app.close());
+  const payload = {
+    requestId: randomUUID(), locale: "vi", sessionIds: [],
+    answers: { name: "An", email: "an@example.com", interest: ["mba"] },
+    consent: true,
+  };
+  const url = `/api/public/events/${event.id}/registrations`;
+  assert.equal((await app.inject({ method: "POST", url, payload })).statusCode, 201);
+  assert.deepEqual(receipt.sessionIds, []);
+  assert.equal((await app.inject({ method: "POST", url,
+    payload: { ...payload, requestId: randomUUID(), sessionIds: ["morning"] },
+  })).statusCode, 422);
 });
 
 test("registration rejects disabled, expired or foreign sessions and malformed answers", async (t) => {

@@ -1,0 +1,11 @@
+CHANGE — THE NEXT MOVE (07/12/2026)
+
+- Đổi nhãn thành “Info Session · Thạc sĩ Đợt 1/2027”.
+- Cập nhật lịch tư vấn năm 2026, giờ Việt Nam:
+  + 13/12, 13:30–15:00: Kinh doanh, tài chính và luật.
+  + 18/12, 19:30–21:00: STEM, truyền thông và mỹ thuật.
+  + 20/12, 13:30–15:00: Ngoại ngữ, khách sạn và rà soát hồ sơ.
+- Đồng bộ lịch, giờ và nhóm ngành trên banner, trang đăng ký và lựa chọn buổi tham dự; đóng đăng ký theo giờ kết thúc từng buổi.
+- Rút gọn lịch thành danh sách ở cột trái, bỏ bảng lý do xếp lịch.
+
+IT: Triển khai frontend và backend từ nhánh main, commit 9b5cc71 (đã gồm be70de7). Không phát sinh migration database cho change này.

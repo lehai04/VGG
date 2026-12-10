@@ -1,0 +1,350 @@
+.surface {
+  --event-accent: #d71936;
+  --surface-bg: #faf5f6;
+  color: #192b49;
+  background: var(--surface-bg);
+  padding: clamp(18px, 3vw, 36px);
+  border-radius: 20px;
+  font-family: var(--font-body, Arial, sans-serif);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.surface[data-theme="ocean"] {
+  --surface-bg: #edf5fa;
+}
+.surface[data-theme="forest"] {
+  --surface-bg: #eef7f1;
+}
+.surface[data-theme="minimal"] {
+  --surface-bg: #f5f6f8;
+}
+.surface *,
+.surface *::before,
+.surface *::after {
+  box-sizing: border-box;
+}
+.eventHeading {
+  margin-bottom: 28px;
+}
+.eventHeading > p {
+  color: var(--event-accent);
+  letter-spacing: 0.1em;
+  font-size: 12px;
+  font-weight: 700;
+}
+.surface .eventHeading h1 {
+  margin: 8px 0 0;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.3;
+  text-transform: none;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.7fr) minmax(0, 1.5fr);
+  gap: 24px;
+  align-items: start;
+}
+.sidebar,
+.formColumn {
+  min-width: 0;
+}
+.sidebar {
+  display: grid;
+  gap: 20px;
+}
+.surface .card {
+  margin: 0;
+  border: 1px solid #e6dde2;
+  border-radius: 16px;
+  background: white;
+  padding: 26px;
+  box-shadow: 0 4px 18px #192b4904;
+  min-width: 0;
+}
+.surface h2 {
+  font-family: var(--font-heading, Arial, sans-serif);
+  margin: 0 0 16px;
+  font-size: 22px;
+  text-transform: none;
+  line-height: 1.4;
+}
+.surface h3 {
+  font-family: var(--font-heading, Arial, sans-serif);
+  margin: 8px 0;
+  font-size: 17px;
+  text-transform: none;
+}
+.rich {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.rich:empty {
+  display: none;
+}
+.rich p,
+.rich div {
+  margin: 0 0 10px;
+}
+.rich p:last-child,
+.rich div:last-child {
+  margin-bottom: 0;
+}
+.rich ul,
+.rich ol {
+  padding-left: 22px;
+}
+.rich h2,
+.rich h3,
+.rich h4 {
+  margin: 8px 0 14px;
+}
+.schedule article {
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid #e9dce2;
+}
+.schedule article:first-child {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+.schedule article time {
+  color: var(--event-accent);
+  font-weight: 700;
+  font-size: 14px;
+}
+.schedule article > p {
+  color: #65758c;
+  margin-bottom: 0;
+}
+.contact {
+  display: block;
+  color: var(--event-accent);
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.surface .photo {
+  padding: 12px;
+  overflow: hidden;
+}
+.photo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+.photo figcaption {
+  font-size: 12px;
+  color: #65758c;
+  margin: 10px 6px 0;
+}
+.form {
+  display: grid;
+  gap: 20px;
+}
+.surface .formHeading {
+  border-top: 5px solid var(--event-accent);
+}
+.formTitle {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.help {
+  color: #64758a;
+  font-size: 13px;
+  margin: 6px 0 16px;
+}
+.previewNote {
+  color: var(--event-accent);
+  font-size: 12px;
+  margin: 0;
+}
+.surface fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.formBody {
+  display: grid;
+  gap: 20px;
+}
+.sectionHeading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.sectionHeading > span {
+  color: var(--event-accent);
+  background: var(--surface-bg);
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.surface .sectionHeading h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.questions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 18px;
+  margin-top: 16px;
+}
+.surface .question {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+.surface .half {
+  grid-column: auto;
+}
+.questionLabel,
+.question > legend {
+  display: flex;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+.question > legend .rich {
+  display: inline;
+}
+.required {
+  color: var(--event-accent);
+}
+.surface input:not([type="radio"]):not([type="checkbox"]),
+.surface textarea,
+.surface select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #cbd3df;
+  border-radius: 7px;
+  background: white;
+  font: inherit;
+  color: #192b49;
+}
+.surface textarea {
+  resize: vertical;
+}
+.surface input[type="radio"],
+.surface input[type="checkbox"] {
+  accent-color: var(--event-accent);
+  width: 17px;
+  height: 17px;
+  margin: 4px 0 0;
+  flex-shrink: 0;
+}
+.surface label.choice,
+.surface label.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+  font-size: 14px;
+}
+.choices {
+  display: grid;
+  gap: 10px;
+}
+.rating {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.surface .sessionChoices {
+  margin-top: 24px;
+}
+.sessionChoices > legend {
+  font-weight: 600;
+  font-size: 15px;
+}
+.sessionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.surface label.sessionChoice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #d8deea;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 400;
+}
+.sessionChoice:has(input:checked) {
+  border-color: var(--event-accent);
+  background: var(--surface-bg);
+}
+.sessionChoice strong,
+.sessionChoice small,
+.sessionChoice b {
+  display: block;
+}
+.sessionChoice small {
+  color: #65758c;
+  font-size: 12px;
+}
+.sessionChoice.closed {
+  opacity: 0.55;
+  cursor: default;
+}
+.submit {
+  display: inline-flex;
+  align-items: center;
+  background: var(--event-accent);
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  padding: 13px 22px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 20px;
+}
+.submit:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.surface :is(input, textarea, select, button, a):focus-visible {
+  outline: 2px solid var(--event-accent);
+  outline-offset: 3px;
+}
+.honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@container event-preview (max-width: 720px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .questions,
+  .sessionGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .surface .half {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 740px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .questions,
+  .sessionGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .surface .half {
+    grid-column: 1 / -1;
+  }
+  .surface .card {
+    padding: 20px;
+  }
+}

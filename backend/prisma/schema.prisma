@@ -250,6 +250,7 @@ model KnowledgeAttachment {
 }
 
 model ManagedEvent {
+  formDesign          Json     @default("{}") @map("form_design")
   id                  String   @id @default(uuid())
   title               String   @db.VarChar(250)
   enTitle             String   @map("en_title") @db.VarChar(250)

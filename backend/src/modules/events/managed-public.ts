@@ -1,3 +1,4 @@
+import { cleanEventHtml } from "./event-html.js";
 import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
@@ -5,6 +6,7 @@ import { prisma } from "../../shared/database/prisma.js";
 import { fail, ok } from "../../shared/http/response.js";
 import {
   managedEventInput,
+  formDesignInput,
   submissionInput,
   validateAnswers,
 } from "./managed-schema.js";
@@ -27,7 +29,11 @@ export async function managedEventPublicRoutes(app: FastifyInstance) {
       prisma.managedEvent.count(),
     ]);
     return ok(reply, {
-      items,
+      items: items.map((item) => ({
+        ...item,
+        description: cleanEventHtml(item.description),
+        enDescription: cleanEventHtml(item.enDescription),
+      })),
       total,
       page,
       totalPages: Math.ceil(total / limit),
@@ -37,7 +43,13 @@ export async function managedEventPublicRoutes(app: FastifyInstance) {
     const { id } = params.parse(request.params);
     const item = await prisma.managedEvent.findUnique({ where: { id } });
     return item
-      ? ok(reply, { item })
+      ? ok(reply, {
+          item: {
+            ...item,
+            description: cleanEventHtml(item.description),
+            enDescription: cleanEventHtml(item.enDescription),
+          },
+        })
       : fail(reply, 404, "Không tìm thấy sự kiện.", "NOT_FOUND");
   });
   app.post(
@@ -100,6 +112,9 @@ export async function managedEventPublicRoutes(app: FastifyInstance) {
         sessions: event.sessions,
         registrationEnabled: event.registrationEnabled,
         fields: event.fields,
+        formDesign: event.formDesign
+          ? formDesignInput.parse(event.formDesign)
+          : undefined,
       });
       if (!definition.registrationEnabled)
         return fail(
@@ -109,6 +124,10 @@ export async function managedEventPublicRoutes(app: FastifyInstance) {
           "REGISTRATION_CLOSED",
         );
       if (
+        (definition.formDesign?.showSessionSelection !== false &&
+          sessionIds.length === 0) ||
+        (definition.formDesign?.showSessionSelection === false &&
+          sessionIds.length !== 0) ||
         !sessionIds.every((sessionId) =>
           definition.sessions.some(
             (s) =>

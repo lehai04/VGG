@@ -1,3 +1,4 @@
+import { plainText } from "../../../../../../shared/event-form/types";
 import Link from "@/i18n/components/LocalizedLink";
 import { requestLanguage } from "@/i18n/request-copy";
 import { SiteHeader } from "@/shared/components/layout/SiteHeader";
@@ -25,7 +26,9 @@ export default async function EventsPage({
           {listing.items.map((event) => (
             <Link key={event.id} className={styles.card} href={`/news/events/${event.id}`}>
               <h2>{locale === "en" ? event.enTitle : event.title}</h2>
-              <p>{(locale === "en" ? event.enDescription : event.description).slice(0, 200)}</p>
+              <p>
+                {plainText(locale === "en" ? event.enDescription : event.description).slice(0, 200)}
+              </p>
               {event.sessions.slice(0, 2).map((s) => (
                 <p key={s.id}>
                   {s.date.split("-").reverse().join("/")} · {s.startTime}
