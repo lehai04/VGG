@@ -1,6 +1,6 @@
 import "server-only";
-import type { ManagedEventInput } from "../../../../backend/src/modules/events/managed-schema";
-export type PublicEvent = ManagedEventInput & { id: string; publishedAt: string };
+import type { EventDefinition } from "../../../../shared/event-form/types";
+export type PublicEvent = EventDefinition & { id: string; publishedAt: string };
 export type EventListing = {
   items: PublicEvent[];
   total: number;
