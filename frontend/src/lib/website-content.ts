@@ -72,7 +72,10 @@ export async function websiteBanner(id: string) {
     return undefined;
   }
 }
-const hiddenSourceProgrammeIds = new Set(["quan-tri-du-lich"]);
+const hiddenSourceProgrammeIds = new Set([
+  "quan-tri-du-lich",
+  "truyen-thong-da-phuong-tien",
+]);
 export const websiteProgrammes = cache(async () => {
   let all = [...sourceProgrammes];
   try {
