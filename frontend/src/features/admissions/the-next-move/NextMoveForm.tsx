@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "@/i18n/components/LocalizedLink";
+import { useLocale } from "@/i18n/components/LocaleProvider";
+import { useWebsiteCopy } from "@/i18n/components/WebsiteCopy";
 import event from "../../../../../backend/src/modules/events/next-move.json";
 import { isNextMoveSessionOpen as sessionOpen, nextMoveDatesLabel, nextMoveScheduleLabel } from "../../../../../backend/src/modules/events/next-move-schedule";
 import styles from "../KnowledgeRegistration.module.css";
@@ -14,6 +16,9 @@ const consentText =
 const programmes = event.sessions.flatMap((session) => session.programs);
 
 export function NextMoveForm({ initialNow }: { initialNow: number }) {
+  const { locale } = useLocale();
+  const english = locale === "en";
+  const t = useWebsiteCopy();
   const params = useSearchParams();
   const initialProgramme = params.get("programme") ?? "";
   const [programme, setProgramme] = useState(
@@ -135,19 +140,19 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
         </section>
         <div className={own.facts}>
           <span>
-            <strong>{nextMoveDatesLabel()}/12/2026</strong>
+            <strong>{nextMoveDatesLabel(english)}/12/2026</strong>
           </span>
-          <span>{nextMoveScheduleLabel()}</span>
+          <span>{nextMoveScheduleLabel(english)}</span>
         </div>
         <div className={own.layout}>
           <aside className={own.sidebar} aria-label="Lịch tư vấn và hỗ trợ">
             <section className={styles.support} data-motion="off">
-              <h2>Lịch tư vấn</h2>
+              <h2>{english ? "Counselling schedule" : "Lịch tư vấn"}</h2>
               {event.sessions.map((session) => (
                 <article key={session.id} className={own.session}>
                   <time dateTime={session.startsAt}>{session.day}/12/2026 · {session.time}</time>
-                  <h3>{session.title}</h3>
-                  <p>{session.summary}</p>
+                  <h3>{english ? session.enTitle : session.title}</h3>
+                  <p>{english ? session.enSummary : session.summary}</p>
                 </article>
               ))}
             </section>
@@ -257,10 +262,10 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
                       <option value="">Chọn ngành</option>
                       <option value="chua-xac-dinh">Chưa xác định ngành</option>
                       {event.sessions.map((session) => (
-                        <optgroup key={session.id} label={`${session.day}/12 · ${session.title}`}>
+                        <optgroup key={session.id} label={`${session.day}/12 · ${english ? session.enTitle : session.title}`}>
                           {session.programs.map(([id, name]) => (
                             <option key={id} value={id}>
-                              {name}
+                              {t(name)}
                             </option>
                           ))}
                         </optgroup>
@@ -308,7 +313,7 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
                           <span>
                             <strong>{session.day}/12 · {session.time}</strong>
                             <small>
-                              {session.short}
+                              {english ? session.enShort : session.short}
                               {!sessionOpen(session.id, now) ? " · Đã kết thúc" : ""}
                             </small>
                           </span>

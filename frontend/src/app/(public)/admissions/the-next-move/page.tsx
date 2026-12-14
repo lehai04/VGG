@@ -9,7 +9,7 @@ export async function generateMetadata() {
   return withPageSeo({
     title: "The Next Move | Info Session Thạc sĩ Đợt 1/2027",
     description:
-      "Đăng ký tư vấn Thạc sĩ Đợt 1/2027: ngày 13 và 20/12/2026 lúc 13:30–15:00, ngày 18/12/2026 lúc 19:30–21:00 (giờ Việt Nam) cùng Viện Sau đại học Văn Lang.",
+      "Đăng ký tư vấn Thạc sĩ Đợt 1/2027: ngày 18/12/2026 lúc 19:30–21:00 và ngày 20/12/2026 lúc 13:30–15:00 (giờ Việt Nam) cùng Viện Sau đại học Văn Lang.",
   });
 }
 async function requestTime() {

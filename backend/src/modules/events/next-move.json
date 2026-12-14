@@ -4,23 +4,15 @@
   "closesAt": "2026-12-20T08:00:00Z",
   "sessions": [
     {
-      "id": "2026-12-13",
-      "day": "13",
-      "title": "Kinh doanh, tài chính và luật",
-      "summary": "Quản trị, thương mại, logistics, tài chính, kế toán và luật kinh tế.",
-      "short": "Kinh doanh và luật",
+      "id": "2026-12-18",
+      "day": "18",
+      "title": "Kinh doanh, luật, công nghệ và kỹ thuật",
+      "summary": "Quản trị kinh doanh, Tài chính – Ngân hàng, Kế toán, Luật Kinh tế, Kinh doanh thương mại, Marketing, Công nghệ sinh học, Công nghệ thông tin, Kiến trúc, Khoa học Môi trường, Kỹ thuật ô tô, Kỹ thuật xây dựng, Logistics và Quản lý chuỗi cung ứng, Quản lý tài nguyên và môi trường, Kỹ thuật môi trường.",
+      "short": "Kinh doanh, luật, công nghệ và kỹ thuật",
       "programs": [
         [
           "quan-tri-kinh-doanh",
           "Quản trị kinh doanh"
-        ],
-        [
-          "kinh-doanh-thuong-mai",
-          "Kinh doanh thương mại"
-        ],
-        [
-          "logistics-va-quan-ly-chuoi-cung-ung",
-          "Logistics và Quản lý chuỗi cung ứng"
         ],
         [
           "tai-chinh-ngan-hang",
@@ -33,31 +25,30 @@
         [
           "luat-kinh-te",
           "Luật Kinh tế"
-        ]
-      ],
-      "time": "13:30–15:00",
-      "startsAt": "2026-12-13T13:30:00+07:00",
-      "endsAt": "2026-12-13T15:00:00+07:00",
-      "reason": "Các ngành cùng buổi có chung nhóm ứng viên quan tâm quản trị và vận hành doanh nghiệp. Tư vấn riêng cho ứng viên Logistics trước mốc bổ sung kiến thức 07/12."
-    },
-    {
-      "id": "2026-12-18",
-      "day": "18",
-      "title": "STEM, truyền thông và mỹ thuật",
-      "summary": "Kỹ thuật, kiến trúc, CNTT, môi trường, công nghệ sinh học, truyền thông và mỹ thuật.",
-      "short": "STEM, truyền thông, mỹ thuật",
-      "programs": [
-        [
-          "ky-thuat-moi-truong",
-          "Kỹ thuật môi trường"
         ],
         [
-          "quan-ly-tai-nguyen-va-moi-truong",
-          "Quản lý tài nguyên và môi trường"
+          "kinh-doanh-thuong-mai",
+          "Kinh doanh thương mại"
+        ],
+        [
+          "marketing",
+          "Marketing"
         ],
         [
           "cong-nghe-sinh-hoc",
           "Công nghệ sinh học"
+        ],
+        [
+          "cong-nghe-thong-tin",
+          "Công nghệ thông tin"
+        ],
+        [
+          "kien-truc",
+          "Kiến trúc"
+        ],
+        [
+          "khoa-hoc-moi-truong",
+          "Khoa học Môi trường"
         ],
         [
           "ky-thuat-o-to",
@@ -68,20 +59,44 @@
           "Kỹ thuật xây dựng"
         ],
         [
-          "kien-truc",
-          "Kiến trúc"
+          "logistics-va-quan-ly-chuoi-cung-ung",
+          "Logistics và Quản lý chuỗi cung ứng"
         ],
         [
-          "cong-nghe-thong-tin",
-          "Công nghệ thông tin"
+          "quan-ly-tai-nguyen-va-moi-truong",
+          "Quản lý tài nguyên và môi trường"
         ],
+        [
+          "ky-thuat-moi-truong",
+          "Kỹ thuật môi trường"
+        ]
+      ],
+      "time": "19:30–21:00",
+      "startsAt": "2026-12-18T19:30:00+07:00",
+      "endsAt": "2026-12-18T21:00:00+07:00",
+      "reason": "Tư vấn các ngành kinh doanh, tài chính, luật, công nghệ, kiến trúc, môi trường và kỹ thuật ngày 18/12.",
+      "enTitle": "Business, law, technology and engineering",
+      "enSummary": "Business Administration, Finance and Banking, Accounting, Economic Law, Commercial Business, Marketing, Biotechnology, Information Technology, Architecture, Environmental Science, Automotive Engineering, Civil Engineering, Logistics and Supply Chain Management, Natural Resources and Environmental Management, Environmental Engineering.",
+      "enShort": "Business, law, technology and engineering"
+    },
+    {
+      "id": "2026-12-20",
+      "day": "20",
+      "title": "Truyền thông, tâm lý, mỹ thuật, khách sạn và ngôn ngữ",
+      "summary": "Quan hệ công chúng, Truyền thông đa phương tiện, Tâm lý học, Mỹ thuật ứng dụng, Lý luận và Lịch sử mỹ thuật ứng dụng, Quản trị khách sạn, Ngôn ngữ Anh.",
+      "short": "Truyền thông, tâm lý, mỹ thuật, khách sạn và ngôn ngữ",
+      "programs": [
         [
           "quan-he-cong-chung",
           "Quan hệ công chúng"
         ],
         [
-          "marketing",
-          "Marketing"
+          "truyen-thong-da-phuong-tien",
+          "Truyền thông đa phương tiện"
+        ],
+        [
+          "tam-ly-hoc",
+          "Tâm lý học"
         ],
         [
           "my-thuat-ung-dung",
@@ -90,33 +105,23 @@
         [
           "ly-luan-va-lich-su-my-thuat-ung-dung",
           "Lý luận và Lịch sử mỹ thuật ứng dụng"
-        ]
-      ],
-      "time": "19:30–21:00",
-      "startsAt": "2026-12-18T19:30:00+07:00",
-      "endsAt": "2026-12-18T21:00:00+07:00",
-      "reason": "Gộp kỹ thuật và môi trường vì ít lượt hỏi. Xếp truyền thông và mỹ thuật giữa tháng để ứng viên còn thời gian chuẩn bị hồ sơ và hỏi về phỏng vấn."
-    },
-    {
-      "id": "2026-12-20",
-      "day": "20",
-      "title": "Ngoại ngữ, khách sạn và rà soát hồ sơ",
-      "summary": "Ngôn ngữ Anh, Quản trị khách sạn và hỗ trợ hồ sơ cho ứng viên của cả chuỗi.",
-      "short": "Ngoại ngữ, khách sạn, hồ sơ",
-      "programs": [
-        [
-          "ngon-ngu-anh",
-          "Ngôn ngữ Anh"
         ],
         [
           "quan-tri-khach-san",
           "Quản trị khách sạn"
+        ],
+        [
+          "ngon-ngu-anh",
+          "Ngôn ngữ Anh"
         ]
       ],
       "time": "13:30–15:00",
       "startsAt": "2026-12-20T13:30:00+07:00",
       "endsAt": "2026-12-20T15:00:00+07:00",
-      "reason": "Các ngành cùng hướng đến nhóm quan tâm ngoại ngữ và dịch vụ quốc tế. Rà hồ sơ cả chuỗi để ứng viên kịp bổ sung trước 31/12."
+      "reason": "Tư vấn các ngành truyền thông, tâm lý, mỹ thuật, khách sạn và ngôn ngữ ngày 20/12.",
+      "enTitle": "Communication, psychology, fine arts, hospitality and languages",
+      "enSummary": "Public Relations, Multimedia Communication, Psychology, Applied Fine Arts, Theory and History of Applied Fine Arts, Hotel Management, English Language.",
+      "enShort": "Communication, psychology, fine arts, hospitality and languages"
     }
   ],
   "label": "Info Session · Thạc sĩ Đợt 1/2027",

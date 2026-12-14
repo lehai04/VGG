@@ -9,9 +9,8 @@ const { buildApp } = await import("../dist/app.js");
 const { prisma } = await import("../dist/shared/database/prisma.js");
 const { isNextMoveSessionOpen, nextMoveScheduleLabel } = await import("../dist/modules/events/next-move-schedule.js");
 
-test("all three published Next Move sessions close at their own Vietnam-time cutoff", () => {
+test("both published Next Move sessions close at their own Vietnam-time cutoff", () => {
   for (const [id, end] of [
-    ["2026-12-13", "2026-12-13T15:00:00+07:00"],
     ["2026-12-18", "2026-12-18T21:00:00+07:00"],
     ["2026-12-20", "2026-12-20T15:00:00+07:00"],
   ]) {
@@ -21,7 +20,8 @@ test("all three published Next Move sessions close at their own Vietnam-time cut
     assert.equal(isNextMoveSessionOpen(id, cutoff + 1), false, id);
   }
   assert.equal(isNextMoveSessionOpen("2026-12-06", Date.parse("2026-12-01")), false);
-  const schedule = "13/12: 13:30–15:00 · 18/12: 19:30–21:00 · 20/12: 13:30–15:00";
+  assert.equal(isNextMoveSessionOpen("2026-12-13", Date.parse("2026-12-01")), false);
+  const schedule = "18/12: 19:30–21:00 · 20/12: 13:30–15:00";
   assert.equal(nextMoveScheduleLabel(), `${schedule} · Giờ Việt Nam · Trực tuyến`);
   assert.equal(nextMoveScheduleLabel(true), `${schedule} · Vietnam time · Online`);
 });
@@ -42,7 +42,7 @@ const input = () => ({
   phone: "+84 988-486-869",
   isVluAlumnus: false,
   programme: "quan-tri-kinh-doanh",
-  sessionIds: ["2026-12-18", "2026-12-13", "2026-12-13"],
+  sessionIds: ["2026-12-20", "2026-12-18", "2026-12-18"],
   applicationStage: "chuan-bi-ho-so",
   question: "Hồ sơ gồm những gì?",
   consent: true,
@@ -80,7 +80,7 @@ test("event registration persists normalized fields and makes retries idempotent
   assert.equal(saved.email, "an@example.com");
   assert.equal(saved.phone, "+84988486869");
   assert.equal(saved.isVluAlumnus, false);
-  assert.deepEqual(saved.sessionIds, ["2026-12-13", "2026-12-18"]);
+  assert.deepEqual(saved.sessionIds, ["2026-12-18", "2026-12-20"]);
   assert.equal(saved.attribution.utm_source, "facebook");
   assert.equal(saved.question, payload.question);
   assert.equal(saved.consentVersion, payload.consentVersion);
@@ -114,6 +114,7 @@ test("event registration rejects invalid consent, programmes, sessions, contact 
     { programme: "invalid" },
     { sessionIds: [] },
     { sessionIds: ["2027-01-01"] },
+    { sessionIds: ["2026-12-13"] },
     { phone: "abcdef" },
     { isVluAlumnus: "yes" },
     { website: "spam" },
@@ -147,7 +148,7 @@ test("event registration rejects invalid consent, programmes, sessions, contact 
 });
 
 test("event registration closes elapsed sessions and limits repeated submissions", async (t) => {
-  t.mock.method(Date, "now", () => Date.parse("2026-12-14T05:00:00Z"));
+  t.mock.method(Date, "now", () => Date.parse("2026-12-19T05:00:00Z"));
   mockMethod(t, prisma.eventRegistration, "findUnique", async () => null);
   const app = await buildApp();
   t.after(() => app.close());
@@ -178,6 +179,24 @@ test("18 December evening registration stays open after 15:00 and closes at 21:0
   now = Date.parse("2026-12-18T14:00:00.001Z");
   const ended = await app.inject({ method: "POST", url, payload: { ...input(), sessionIds: ["2026-12-18"] } });
   assert.equal(ended.json().code, "SESSION_CLOSED");
+});
+
+test("updated Info Session accepts newly listed programmes on their published dates", async (t) => {
+  t.mock.method(Date, "now", () => Date.parse("2026-12-14T05:00:00Z"));
+  mockMethod(t, prisma.eventRegistration, "findUnique", async () => null);
+  mockMethod(t, prisma.eventRegistration, "upsert", async ({ create }) => ({ id: randomUUID(), ...create }));
+  const app = await buildApp();
+  t.after(() => app.close());
+  for (const [programme, session] of [
+    ["khoa-hoc-moi-truong", "2026-12-18"],
+    ["truyen-thong-da-phuong-tien", "2026-12-20"],
+    ["tam-ly-hoc", "2026-12-20"],
+  ]) {
+    const result = await app.inject({ method: "POST", url,
+      payload: { ...input(), programme, sessionIds: [session] },
+    });
+    assert.equal(result.statusCode, 201, programme);
+  }
 });
 
 test("event CMS protects personal data and permits managers to filter and update registrations", async (t) => {
