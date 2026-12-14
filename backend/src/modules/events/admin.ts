@@ -4,10 +4,83 @@ import { z } from "zod";
 import { prisma } from "../../shared/database/prisma.js";
 import { fail, ok } from "../../shared/http/response.js";
 import event from "./next-move.json" with { type: "json" };
+import {
+  nextMoveConfigInput,
+  nextMoveConfigKey,
+  readNextMoveConfiguration,
+} from "./next-move-config.js";
 
 const prefix = "/api/admin/event-registrations";
 const idInput = z.object({ id: z.uuid() });
 export async function eventAdminRoutes(app: FastifyInstance) {
+  app.get(`${prefix}/configuration`, async (_request, reply) =>
+    ok(reply, await readNextMoveConfiguration()),
+  );
+  app.route({
+    method: ["PUT", "PATCH"],
+    url: `${prefix}/configuration`,
+    handler: async (request, reply) => {
+      const payload =
+        request.method === "PATCH"
+          ? await (async () => {
+              const { revision, ...changes } = z
+                .strictObject({
+                  revision: z.iso.datetime().nullable(),
+                  isOpen: z.boolean().optional(),
+                  visibility: z.enum(["PUBLIC", "PRIVATE"]).optional(),
+                })
+                .refine(
+                  (value) =>
+                    value.isOpen !== undefined ||
+                    value.visibility !== undefined,
+                  "Chọn trạng thái cần thay đổi.",
+                )
+                .parse(request.body);
+              const current = await readNextMoveConfiguration();
+              return {
+                revision,
+                item: nextMoveConfigInput.parse({
+                  ...current.item,
+                  ...changes,
+                }),
+              };
+            })()
+          : z
+              .strictObject({
+                item: nextMoveConfigInput,
+                revision: z.iso.datetime().nullable(),
+              })
+              .parse(request.body);
+      const { item, revision } = payload;
+      const value = JSON.parse(JSON.stringify(item)) as Prisma.InputJsonValue;
+      if (revision) {
+        const result = await prisma.siteContent.updateMany({
+          where: { key: nextMoveConfigKey, updatedAt: new Date(revision) },
+          data: { value, published: true },
+        });
+        if (!result.count)
+          return fail(
+            reply,
+            409,
+            "Nội dung đã được người khác cập nhật. Tải lại trước khi lưu.",
+            "CONFLICT",
+          );
+      } else {
+        await prisma.siteContent.create({
+          data: {
+            key: nextMoveConfigKey,
+            locale: "vi",
+            section: "events",
+            page: "the-next-move",
+            title: item.name,
+            value,
+            published: true,
+          },
+        });
+      }
+      return ok(reply, await readNextMoveConfiguration());
+    },
+  });
   // Registered under the existing authenticated, content-manager-only CMS scope.
   app.get(prefix, async (request, reply) => {
     const query = z

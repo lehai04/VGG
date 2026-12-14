@@ -12,7 +12,11 @@ import {
 } from "lucide-react";
 import { adminApi, displayDate, statuses, type Status } from "./api";
 import { createXlsx } from "@/lib/create-xlsx";
-import event from "../../../../backend/src/modules/events/next-move.json";
+import {
+  defaultNextMove,
+  type NextMoveConfig,
+} from "../../../../backend/src/modules/events/next-move-schedule";
+import { NextMoveEditor } from "./NextMoveEditor";
 import styles from "./knowledge-workspace.module.css";
 import own from "./event-workspace.module.css";
 
@@ -42,25 +46,48 @@ type Listing = {
   totalPages: number;
 };
 const resource = "event-registrations";
-const programmes = event.sessions.flatMap((session) => session.programs);
-const programmeName = (id: string) =>
-  programmes.find(([key]) => key === id)?.[1] ??
-  (id === "chua-xac-dinh" ? "Chưa xác định ngành" : id);
 const stageNames: Record<string, string> = {
   "tim-hieu": "Đang tìm hiểu chương trình",
   "chuan-bi-ho-so": "Đang chuẩn bị hồ sơ",
   "da-dang-ky": "Đã đăng ký xét tuyển, cần rà soát hồ sơ",
 };
-const sessionNames = (ids: string[]) =>
-  ids
-    .map(
-      (id) =>
-        event.sessions.find((session) => session.id === id)?.day + "/12/2026",
-    )
-    .join("; ");
 const formUrl = `${(process.env.NEXT_PUBLIC_WEBSITE_URL || "http://localhost:3000/vi").replace(/\/$/, "")}/admissions/the-next-move`;
 
 export function EventWorkspace() {
+  const [event, setEvent] = useState(defaultNextMove);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    adminApi<{ item: NextMoveConfig }>(
+      `${resource}/configuration`,
+      "GET",
+      undefined,
+      controller.signal,
+    )
+      .then((data) => {
+        if (!controller.signal.aborted) setEvent(data.item);
+      })
+      .catch(() => {
+        /* Existing registration names remain readable during a load failure. */
+      });
+    return () => controller.abort();
+  }, [editing]);
+  const programmes = event.sessions.flatMap((s) => s.programs);
+  const programmeName = (id: string) =>
+    [
+      ...programmes,
+      ...defaultNextMove.sessions.flatMap((s) => s.programs),
+    ].find(([key]) => key === id)?.[1] ??
+    (id === "chua-xac-dinh" ? "Chưa xác định ngành" : id);
+  const sessionNames = (ids: string[]) =>
+    ids
+      .map((id) => {
+        const value =
+          event.sessions.find((s) => s.id === id)?.startsAt.slice(0, 10) ??
+          (/^\d{4}-\d{2}-\d{2}$/.test(id) ? id : "");
+        return value ? value.split("-").reverse().join("/") : id;
+      })
+      .join("; ");
   const [listing, setListing] = useState<Listing>();
   const [filters, setFilters] = useState({
     q: "",
@@ -226,6 +253,7 @@ export function EventWorkspace() {
     }
   }
 
+  if (editing) return <NextMoveEditor onBack={() => setEditing(false)} />;
   return (
     <section className={styles.workspace}>
       <header className={styles.heading}>
@@ -235,9 +263,16 @@ export function EventWorkspace() {
           </span>
           <div>
             <h1>Sự kiện</h1>
-            <p>Đăng ký Info Session · Thạc sĩ Đợt 1/2027</p>
+            <p>{event.label}</p>
           </div>
         </div>
+        <button
+          type="button"
+          className={styles.formLink}
+          onClick={() => setEditing(true)}
+        >
+          Chỉnh sửa Info Session
+        </button>
         <a
           className={styles.formLink}
           href={formUrl}
@@ -289,9 +324,7 @@ export function EventWorkspace() {
                       .join("")}
                   </span>
                   <div>
-                    <p className={own.profileLabel}>
-                      Hồ sơ đăng ký · Sự kiện
-                    </p>
+                    <p className={own.profileLabel}>Hồ sơ đăng ký · Sự kiện</p>
                     <h2
                       id="event-registration-name"
                       ref={heading}
@@ -499,7 +532,11 @@ export function EventWorkspace() {
                 <option value="">Tất cả buổi</option>
                 {event.sessions.map((session) => (
                   <option key={session.id} value={session.id}>
-                    {session.day}/12/2026
+                    {session.startsAt
+                      .slice(0, 10)
+                      .split("-")
+                      .reverse()
+                      .join("/")}
                   </option>
                 ))}
               </select>

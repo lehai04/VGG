@@ -4,16 +4,18 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   CalendarDays,
-  Check,
   ClipboardList,
   Download,
   Eye,
   Languages,
   Plus,
+  PencilLine,
 } from "lucide-react";
 import { createXlsx } from "@/lib/create-xlsx";
 import type { ManagedEventInput } from "../../../../backend/src/modules/events/managed-schema";
 import { EventCreator } from "./EventFormBuilder";
+import { NextMoveEditor } from "./NextMoveEditor";
+import type { NextMoveConfig } from "../../../../backend/src/modules/events/next-move-schedule";
 import { adminApi, displayDate } from "./api";
 import styles from "./managed-events.module.css";
 
@@ -47,6 +49,13 @@ export function EventManager({ create }: { create: boolean }) {
 }
 
 function EventList() {
+  const [infoConfiguration, setInfoConfiguration] = useState<{
+    item: NextMoveConfig;
+    revision: string | null;
+  }>();
+  const [updating, setUpdating] = useState<string>();
+  const [notice, setNotice] = useState("");
+  const [editInfoSession, setEditInfoSession] = useState(false);
   const [listing, setListing] = useState<Listing>();
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
@@ -54,6 +63,72 @@ function EventList() {
   const [error, setError] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [active, setActive] = useState<string>();
+  useEffect(() => {
+    const controller = new AbortController();
+    adminApi<{ item: NextMoveConfig; revision: string | null }>(
+      "event-registrations/configuration",
+      "GET",
+      undefined,
+      controller.signal,
+    )
+      .then((value) => {
+        if (!controller.signal.aborted) setInfoConfiguration(value);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(err.message);
+      });
+    return () => controller.abort();
+  }, [retry, editInfoSession]);
+  async function changeStatus(
+    id: string,
+    change: { isOpen?: boolean; visibility?: "PUBLIC" | "PRIVATE" },
+  ) {
+    setUpdating(id);
+    setError("");
+    setNotice("");
+    try {
+      if (id === "legacy-next-move") {
+        if (!infoConfiguration) return;
+        setInfoConfiguration(
+          await adminApi<{ item: NextMoveConfig; revision: string | null }>(
+            "event-registrations/configuration",
+            "PATCH",
+            { ...change, revision: infoConfiguration.revision },
+          ),
+        );
+      } else {
+        const { item } = await adminApi<{ item: EventItem }>(
+          `events/${id}/status`,
+          "PATCH",
+          change,
+        );
+        setListing(
+          (current) =>
+            current && {
+              ...current,
+              items: current.items.map((event) =>
+                event.id === id
+                  ? {
+                      ...event,
+                      isOpen: item.isOpen,
+                      visibility: item.visibility,
+                    }
+                  : event,
+              ),
+            },
+        );
+      }
+      setNotice("Đã cập nhật trạng thái sự kiện.");
+      window.dispatchEvent(new Event("cms:changed"));
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Không thể cập nhật trạng thái.",
+      );
+      setRetry((value) => value + 1);
+    } finally {
+      setUpdating(undefined);
+    }
+  }
   useEffect(() => {
     const controller = new AbortController();
     adminApi<Listing>(
@@ -85,13 +160,18 @@ function EventList() {
       ? [
           {
             id: "legacy-next-move",
-            title: "The Next Move · Info Session",
-            enTitle: "Postgraduate Info Session",
+            title: infoConfiguration?.item.name
+              ? `${infoConfiguration.item.name} · Info Session`
+              : "The Next Move · Info Session",
+            enTitle:
+              infoConfiguration?.item.enLabel ?? "Postgraduate Info Session",
             path: "/admissions/the-next-move",
             authorName: null,
             publishedAt: null,
             registrationCount: null,
             registrationEnabled: true,
+            isOpen: infoConfiguration?.item.isOpen ?? true,
+            visibility: infoConfiguration?.item.visibility ?? "PUBLIC",
           },
         ]
       : []),
@@ -150,6 +230,8 @@ function EventList() {
         onBack={() => setActive(undefined)}
       />
     );
+  if (editInfoSession)
+    return <NextMoveEditor onBack={() => setEditInfoSession(false)} />;
   return (
     <section className={`${styles.workspace} ${styles.listWorkspace}`}>
       <header className={styles.heading}>
@@ -162,6 +244,7 @@ function EventList() {
           Tạo sự kiện
         </Link>
       </header>
+      {notice ? <p role="status">{notice}</p> : null}
       <form
         className={styles.searchBar}
         onSubmit={(e) => {
@@ -248,6 +331,7 @@ function EventList() {
                   <th>Tag / Chuyên mục</th>
                   <th>Người đăng</th>
                   <th>Ngày đăng</th>
+                  <th>Trạng thái</th>
                   <th>Quyền riêng tư</th>
                   <th className={styles.functionCell}>Chức năng</th>
                 </tr>
@@ -330,10 +414,45 @@ function EventList() {
                       )}
                     </td>
                     <td>
-                      <span className={styles.publicBadge}>
-                        <Check size={16} aria-hidden="true" />
-                        Công khai
-                      </span>
+                      <select
+                        className={styles.statusSelect}
+                        data-open={row.isOpen}
+                        aria-label={`Trạng thái ${row.title}`}
+                        title="Trạng thái mở vẫn áp dụng hạn đăng ký và giờ kết thúc buổi."
+                        value={row.isOpen ? "OPEN" : "CLOSED"}
+                        disabled={
+                          Boolean(updating) ||
+                          (row.id === "legacy-next-move" && !infoConfiguration)
+                        }
+                        onChange={(e) =>
+                          void changeStatus(row.id, {
+                            isOpen: e.target.value === "OPEN",
+                          })
+                        }
+                      >
+                        <option value="OPEN">Đang mở</option>
+                        <option value="CLOSED">Đã đóng</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select
+                        className={styles.statusSelect}
+                        data-visibility={row.visibility}
+                        aria-label={`Quyền riêng tư ${row.title}`}
+                        value={row.visibility}
+                        disabled={
+                          Boolean(updating) ||
+                          (row.id === "legacy-next-move" && !infoConfiguration)
+                        }
+                        onChange={(e) =>
+                          void changeStatus(row.id, {
+                            visibility: e.target.value as "PUBLIC" | "PRIVATE",
+                          })
+                        }
+                      >
+                        <option value="PUBLIC">Công khai</option>
+                        <option value="PRIVATE">Riêng tư</option>
+                      </select>
                     </td>
                     <td className={styles.functionCell}>
                       <div className={styles.rowActions}>
@@ -348,14 +467,25 @@ function EventList() {
                           <Eye size={18} />
                         </a>
                         {row.id === "legacy-next-move" ? (
-                          <Link
-                            className={styles.registrationAction}
-                            href="/admin/event-registrations"
-                            title="Danh sách đăng ký"
-                            aria-label={`Xem đăng ký ${row.title}`}
-                          >
-                            <ClipboardList size={18} />
-                          </Link>
+                          <>
+                            <button
+                              type="button"
+                              className={styles.registrationAction}
+                              title="Chỉnh sửa Info Session"
+                              aria-label="Chỉnh sửa Info Session"
+                              onClick={() => setEditInfoSession(true)}
+                            >
+                              <PencilLine size={18} />
+                            </button>
+                            <Link
+                              className={styles.registrationAction}
+                              href="/admin/event-registrations"
+                              title="Danh sách đăng ký"
+                              aria-label={`Xem đăng ký ${row.title}`}
+                            >
+                              <ClipboardList size={18} />
+                            </Link>
+                          </>
                         ) : (
                           <button
                             className={styles.registrationAction}
@@ -389,7 +519,7 @@ function EventList() {
                 ))}
                 {!rows.length ? (
                   <tr>
-                    <td colSpan={8} className={styles.emptyList}>
+                    <td colSpan={9} className={styles.emptyList}>
                       Chưa có sự kiện phù hợp.
                     </td>
                   </tr>

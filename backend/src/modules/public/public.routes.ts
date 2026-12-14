@@ -100,7 +100,7 @@ export async function publicRoutes(app: FastifyInstance) {
     reply.header("Cache-Control", "no-store");
     return ok(reply, { resources, categories, resourceTypes: resourceType.options });
   });
-  app.get("/api/public/site-content", async (request, reply) => { const query = z.object({ locale: z.enum(["vi", "en"]).default("vi") }).parse(request.query); reply.header('Cache-Control', 'no-store'); return ok(reply, { contents: await prisma.siteContent.findMany({ where: { locale: query.locale, published: true } }) }); });
+  app.get("/api/public/site-content", async (request, reply) => { const query = z.object({ locale: z.enum(["vi", "en"]).default("vi") }).parse(request.query); reply.header('Cache-Control', 'no-store'); return ok(reply, { contents: await prisma.siteContent.findMany({ where: { locale: query.locale, published: true, key: { not: "event.next-move.configuration" } } }) }); });
   app.post("/api/public/visits", {
     bodyLimit: 4096,
     // onRequest rejects excess traffic before parsing or writing to the database.

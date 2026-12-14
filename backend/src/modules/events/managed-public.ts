@@ -22,11 +22,12 @@ export async function managedEventPublicRoutes(app: FastifyInstance) {
       .parse(request.query);
     const [items, total] = await Promise.all([
       prisma.managedEvent.findMany({
+        where: { visibility: "PUBLIC" },
         orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
         skip: (page - 1) * limit,
         take: limit,
       }),
-      prisma.managedEvent.count(),
+      prisma.managedEvent.count({ where: { visibility: "PUBLIC" } }),
     ]);
     return ok(reply, {
       items: items.map((item) => ({
@@ -42,7 +43,7 @@ export async function managedEventPublicRoutes(app: FastifyInstance) {
   app.get("/api/public/events/:id", async (request, reply) => {
     const { id } = params.parse(request.params);
     const item = await prisma.managedEvent.findUnique({ where: { id } });
-    return item
+    return item && item.visibility !== "PRIVATE"
       ? ok(reply, {
           item: {
             ...item,
@@ -97,7 +98,7 @@ export async function managedEventPublicRoutes(app: FastifyInstance) {
               "CONFLICT",
             );
       const event = await prisma.managedEvent.findUnique({ where: { id } });
-      if (!event)
+      if (!event || event.visibility === "PRIVATE")
         return fail(
           reply,
           404,
@@ -116,7 +117,7 @@ export async function managedEventPublicRoutes(app: FastifyInstance) {
           ? formDesignInput.parse(event.formDesign)
           : undefined,
       });
-      if (!definition.registrationEnabled)
+      if (!definition.registrationEnabled || event.isOpen === false)
         return fail(
           reply,
           409,

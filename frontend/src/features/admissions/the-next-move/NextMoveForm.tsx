@@ -6,16 +6,21 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "@/i18n/components/LocalizedLink";
 import { useLocale } from "@/i18n/components/LocaleProvider";
 import { useWebsiteCopy } from "@/i18n/components/WebsiteCopy";
-import event from "../../../../../backend/src/modules/events/next-move.json";
-import { isNextMoveSessionOpen as sessionOpen, nextMoveDatesLabel, nextMoveScheduleLabel } from "../../../../../backend/src/modules/events/next-move-schedule";
+import {
+  isNextMoveSessionOpen,
+  nextMoveDatesLabel,
+  nextMoveScheduleLabel,
+  type NextMoveConfig,
+} from "../../../../../backend/src/modules/events/next-move-schedule";
 import styles from "../KnowledgeRegistration.module.css";
 import own from "./next-move.module.css";
 
 const consentText =
   "Tôi đồng ý để Viện Sau đại học Văn Lang sử dụng thông tin tôi cung cấp để tiếp nhận đăng ký, gửi thông tin tham dự và tư vấn về kỳ tuyển sinh này.";
-const programmes = event.sessions.flatMap((session) => session.programs);
 
-export function NextMoveForm({ initialNow }: { initialNow: number }) {
+export function NextMoveForm({ initialNow, event }: { initialNow: number; event: NextMoveConfig }) {
+  const programmes = event.sessions.flatMap((session) => session.programs);
+  const sessionOpen = (id: string, now: number) => isNextMoveSessionOpen(id, now, event);
   const { locale } = useLocale();
   const english = locale === "en";
   const t = useWebsiteCopy();
@@ -36,7 +41,7 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
   const suggested = event.sessions.find((session) =>
     session.programs.some(([id]) => id === programme),
   );
-  const closed = now > Date.parse(event.closesAt);
+  const closed = !event.isOpen || now > Date.parse(event.closesAt);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30000);
@@ -119,12 +124,9 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
         </Link>
         <section className={`${styles.hero} ${own.hero}`}>
           <div>
-            <p>{event.label}</p>
-            <h1>The Next Move</h1>
-            <p className={own.intro}>
-              Tìm hiểu ngành học, trao đổi với đại diện các Khoa và nhận hướng dẫn chuẩn bị hồ sơ
-              xét tuyển.
-            </p>
+            <p>{english ? event.enLabel : event.label}</p>
+            <h1>{event.name}</h1>
+            <p className={own.intro}>{english ? event.enIntroduction : event.introduction}</p>
             <a className={styles.refresh} href="#dang-ky">
               Đăng ký tham dự ↓
             </a>
@@ -140,9 +142,9 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
         </section>
         <div className={own.facts}>
           <span>
-            <strong>{nextMoveDatesLabel(english)}/12/2026</strong>
+            <strong>{nextMoveDatesLabel(english, event)}</strong>
           </span>
-          <span>{nextMoveScheduleLabel(english)}</span>
+          <span>{nextMoveScheduleLabel(english, event)}</span>
         </div>
         <div className={own.layout}>
           <aside className={own.sidebar} aria-label="Lịch tư vấn và hỗ trợ">
@@ -150,7 +152,9 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
               <h2>{english ? "Counselling schedule" : "Lịch tư vấn"}</h2>
               {event.sessions.map((session) => (
                 <article key={session.id} className={own.session}>
-                  <time dateTime={session.startsAt}>{session.day}/12/2026 · {session.time}</time>
+                  <time dateTime={session.startsAt}>
+                    {session.startsAt.slice(0, 10).split("-").reverse().join("/")} · {session.time}
+                  </time>
                   <h3>{english ? session.enTitle : session.title}</h3>
                   <p>{english ? session.enSummary : session.summary}</p>
                 </article>
@@ -168,8 +172,14 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
             </figure>
             <section className={styles.support}>
               <h2>Cần hỗ trợ?</h2>
-              <a href="tel:+84988486869">0988 48 6869</a>
-              <a href="mailto:tuyensinh.sdh@vlu.edu.vn">tuyensinh.sdh@vlu.edu.vn</a>
+              {event.supportPhone ? (
+                <a href={`tel:${event.supportPhone.replace(/[ ().-]/g, "")}`}>
+                  {event.supportPhone}
+                </a>
+              ) : null}
+              {event.supportEmail ? (
+                <a href={`mailto:${event.supportEmail}`}>{event.supportEmail}</a>
+              ) : null}
             </section>
           </aside>
           <div id="dang-ky" className={own.formArea}>
@@ -188,8 +198,8 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
               <section className={styles.support}>
                 <h2>Đã kết thúc đăng ký</h2>
                 <p>
-                  Chuỗi The Next Move tháng 12/2026 đã kết thúc. Bạn có thể liên hệ Viện để được tư
-                  vấn kỳ tuyển sinh tiếp theo.
+                  Sự kiện đã kết thúc đăng ký. Bạn có thể liên hệ Viện để được tư vấn kỳ tuyển sinh
+                  tiếp theo.
                 </p>
               </section>
             ) : (
@@ -262,10 +272,13 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
                       <option value="">Chọn ngành</option>
                       <option value="chua-xac-dinh">Chưa xác định ngành</option>
                       {event.sessions.map((session) => (
-                        <optgroup key={session.id} label={`${session.day}/12 · ${english ? session.enTitle : session.title}`}>
+                        <optgroup
+                          key={session.id}
+                          label={`${session.startsAt.slice(5, 10).split("-").reverse().join("/")} · ${english ? session.enTitle : session.title}`}
+                        >
                           {session.programs.map(([id, name]) => (
                             <option key={id} value={id}>
-                              {t(name)}
+                              {t(name, session.enPrograms.find(([key]) => key === id)?.[1] || name)}
                             </option>
                           ))}
                         </optgroup>
@@ -274,7 +287,9 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
                   </label>
                   {suggested && sessionOpen(suggested.id, now) ? (
                     <div className={own.suggestion}>
-                      Ngành này được tư vấn ngày {suggested.day}/12, {suggested.time} (giờ Việt Nam).
+                      Ngành này được tư vấn ngày{" "}
+                      {suggested.startsAt.slice(0, 10).split("-").reverse().join("/")},{" "}
+                      {suggested.time} (giờ Việt Nam).
                       {!sessions.includes(suggested.id) ? (
                         <button
                           type="button"
@@ -311,7 +326,10 @@ export function NextMoveForm({ initialNow }: { initialNow: number }) {
                             }
                           />
                           <span>
-                            <strong>{session.day}/12 · {session.time}</strong>
+                            <strong>
+                              {session.startsAt.slice(5, 10).split("-").reverse().join("/")} ·{" "}
+                              {session.time}
+                            </strong>
                             <small>
                               {english ? session.enShort : session.short}
                               {!sessionOpen(session.id, now) ? " · Đã kết thúc" : ""}

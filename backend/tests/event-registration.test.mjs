@@ -7,7 +7,11 @@ process.env.NODE_ENV = "test";
 process.env.CMS_APP_URL ||= "http://localhost:3001";
 const { buildApp } = await import("../dist/app.js");
 const { prisma } = await import("../dist/shared/database/prisma.js");
-const { isNextMoveSessionOpen, nextMoveScheduleLabel } = await import("../dist/modules/events/next-move-schedule.js");
+const { isNextMoveSessionOpen, nextMoveScheduleLabel } =
+  await import("../dist/modules/events/next-move-schedule.js");
+test.beforeEach((t) => {
+  mockMethod(t, prisma.siteContent, "findUnique", async () => null);
+});
 
 test("both published Next Move sessions close at their own Vietnam-time cutoff", () => {
   for (const [id, end] of [
@@ -19,11 +23,23 @@ test("both published Next Move sessions close at their own Vietnam-time cutoff",
     assert.equal(isNextMoveSessionOpen(id, cutoff), true, id);
     assert.equal(isNextMoveSessionOpen(id, cutoff + 1), false, id);
   }
-  assert.equal(isNextMoveSessionOpen("2026-12-06", Date.parse("2026-12-01")), false);
-  assert.equal(isNextMoveSessionOpen("2026-12-13", Date.parse("2026-12-01")), false);
+  assert.equal(
+    isNextMoveSessionOpen("2026-12-06", Date.parse("2026-12-01")),
+    false,
+  );
+  assert.equal(
+    isNextMoveSessionOpen("2026-12-13", Date.parse("2026-12-01")),
+    false,
+  );
   const schedule = "18/12: 19:30–21:00 · 20/12: 13:30–15:00";
-  assert.equal(nextMoveScheduleLabel(), `${schedule} · Giờ Việt Nam · Trực tuyến`);
-  assert.equal(nextMoveScheduleLabel(true), `${schedule} · Vietnam time · Online`);
+  assert.equal(
+    nextMoveScheduleLabel(),
+    `${schedule} · Giờ Việt Nam · Trực tuyến`,
+  );
+  assert.equal(
+    nextMoveScheduleLabel(true),
+    `${schedule} · Vietnam time · Online`,
+  );
 });
 function mockMethod(t, delegate, key, replacement) {
   const original = delegate[key];
@@ -103,6 +119,7 @@ test("event registration persists normalized fields and makes retries idempotent
 });
 
 test("event registration rejects invalid consent, programmes, sessions, contact data and oversize bodies", async (t) => {
+  mockMethod(t, prisma.eventRegistration, "findUnique", async () => null);
   const app = await buildApp();
   t.after(() => app.close());
   let writes = 0;
@@ -168,23 +185,41 @@ test("18 December evening registration stays open after 15:00 and closes at 21:0
   let now = Date.parse("2026-12-18T08:01:00Z");
   t.mock.method(Date, "now", () => now);
   mockMethod(t, prisma.eventRegistration, "findUnique", async () => null);
-  mockMethod(t, prisma.eventRegistration, "upsert", async ({ create }) => ({ id: randomUUID(), ...create }));
+  mockMethod(t, prisma.eventRegistration, "upsert", async ({ create }) => ({
+    id: randomUUID(),
+    ...create,
+  }));
   const app = await buildApp();
   t.after(() => app.close());
-  for (const time of ["2026-12-18T08:01:00Z", "2026-12-18T13:59:59Z", "2026-12-18T14:00:00Z"]) {
+  for (const time of [
+    "2026-12-18T08:01:00Z",
+    "2026-12-18T13:59:59Z",
+    "2026-12-18T14:00:00Z",
+  ]) {
     now = Date.parse(time);
-    const response = await app.inject({ method: "POST", url, payload: { ...input(), sessionIds: ["2026-12-18"] } });
+    const response = await app.inject({
+      method: "POST",
+      url,
+      payload: { ...input(), sessionIds: ["2026-12-18"] },
+    });
     assert.equal(response.statusCode, 201, time);
   }
   now = Date.parse("2026-12-18T14:00:00.001Z");
-  const ended = await app.inject({ method: "POST", url, payload: { ...input(), sessionIds: ["2026-12-18"] } });
+  const ended = await app.inject({
+    method: "POST",
+    url,
+    payload: { ...input(), sessionIds: ["2026-12-18"] },
+  });
   assert.equal(ended.json().code, "SESSION_CLOSED");
 });
 
 test("updated Info Session accepts newly listed programmes on their published dates", async (t) => {
   t.mock.method(Date, "now", () => Date.parse("2026-12-14T05:00:00Z"));
   mockMethod(t, prisma.eventRegistration, "findUnique", async () => null);
-  mockMethod(t, prisma.eventRegistration, "upsert", async ({ create }) => ({ id: randomUUID(), ...create }));
+  mockMethod(t, prisma.eventRegistration, "upsert", async ({ create }) => ({
+    id: randomUUID(),
+    ...create,
+  }));
   const app = await buildApp();
   t.after(() => app.close());
   for (const [programme, session] of [
@@ -192,11 +227,206 @@ test("updated Info Session accepts newly listed programmes on their published da
     ["truyen-thong-da-phuong-tien", "2026-12-20"],
     ["tam-ly-hoc", "2026-12-20"],
   ]) {
-    const result = await app.inject({ method: "POST", url,
+    const result = await app.inject({
+      method: "POST",
+      url,
       payload: { ...input(), programme, sessionIds: [session] },
     });
     assert.equal(result.statusCode, 201, programme);
   }
+});
+
+test("CMS configuration persists edits, protects access, detects conflicts and drives public registration", async (t) => {
+  let row = null;
+  let manager = true;
+  let saved;
+  mockMethod(t, prisma.siteContent, "findUnique", async () => row);
+  mockMethod(t, prisma.siteContent, "create", async ({ data }) => {
+    row = { ...data, updatedAt: new Date("2026-12-14T10:00:00Z") };
+    return row;
+  });
+  mockMethod(t, prisma.siteContent, "updateMany", async ({ where, data }) => {
+    if (!row || row.updatedAt.getTime() !== where.updatedAt.getTime())
+      return { count: 0 };
+    row = { ...row, ...data, updatedAt: new Date(row.updatedAt.getTime() + 1) };
+    return { count: 1 };
+  });
+  mockMethod(t, prisma.consultationSession, "findUnique", async () => ({
+    expiresAt: new Date(Date.now() + 60000),
+    staff: { disabled: false, canManageContent: manager },
+  }));
+  mockMethod(t, prisma.eventRegistration, "findUnique", async () => null);
+  mockMethod(t, prisma.eventRegistration, "upsert", async ({ create }) => {
+    saved = create;
+    return { id: randomUUID(), ...create };
+  });
+  const app = await buildApp();
+  t.after(() => app.close());
+  const configUrl = `${admin}/configuration`;
+  const publicConfig = "/api/public/events/next-move/configuration";
+  const headers = {
+    cookie: `vgg_consultation_session=${"a".repeat(64)}`,
+    origin: process.env.CMS_APP_URL,
+    "x-vgg-admin": "1",
+  };
+  assert.equal((await app.inject(configUrl)).statusCode, 401);
+  const data = (await app.inject({ url: configUrl, headers })).json().data;
+  const item = structuredClone(data.item);
+  item.name = "Info Session đã sửa";
+  item.closesAt = "2099-12-31T15:00:00+07:00";
+  item.sessions[0].startsAt = "2099-12-22T18:00:00+07:00";
+  item.sessions[0].endsAt = "2099-12-22T20:30:00+07:00";
+  item.sessions[0].programs.push(["nganh-moi", "Ngành mới trong CMS"]);
+  const payload = { ...data, item };
+  manager = false;
+  assert.equal(
+    (await app.inject({ method: "PUT", url: configUrl, headers, payload }))
+      .statusCode,
+    403,
+  );
+  manager = true;
+  assert.equal(
+    (
+      await app.inject({
+        method: "PUT",
+        url: configUrl,
+        headers: { cookie: headers.cookie },
+        payload,
+      })
+    ).statusCode,
+    403,
+  );
+  assert.equal(
+    (await app.inject({ method: "PUT", url: configUrl, headers, payload }))
+      .statusCode,
+    200,
+  );
+  const published = (await app.inject(publicConfig)).json().data;
+  assert.equal(published.item.name, item.name);
+  assert.equal(published.item.sessions[0].day, "22");
+  assert.equal(published.item.sessions[0].time, "18:00–20:30");
+  assert.equal(
+    (
+      await app.inject({
+        method: "POST",
+        url,
+        payload: {
+          ...input(),
+          programme: "nganh-moi",
+          sessionIds: [item.sessions[0].id],
+        },
+      })
+    ).statusCode,
+    201,
+  );
+  assert.equal(saved.programme, "nganh-moi");
+  assert.equal(
+    (
+      await app.inject({
+        method: "PUT",
+        url: configUrl,
+        headers,
+        payload: {
+          ...published,
+          item: { ...published.item, label: "Lần lưu tiếp" },
+        },
+      })
+    ).statusCode,
+    200,
+  );
+  assert.equal(
+    (
+      await app.inject({
+        method: "PUT",
+        url: configUrl,
+        headers,
+        payload: published,
+      })
+    ).statusCode,
+    409,
+  );
+  const invalid = structuredClone(published);
+  invalid.item.sessions[0].endsAt = invalid.item.sessions[0].startsAt;
+  assert.equal(
+    (
+      await app.inject({
+        method: "PUT",
+        url: configUrl,
+        headers,
+        payload: invalid,
+      })
+    ).statusCode,
+    400,
+  );
+  const emptyProgrammes = structuredClone(published);
+  emptyProgrammes.item.sessions[0].programs = [];
+  const emptyResult = await app.inject({
+    method: "PUT",
+    url: configUrl,
+    headers,
+    payload: emptyProgrammes,
+  });
+  assert.equal(emptyResult.statusCode, 400);
+  assert.match(emptyResult.json().message, /Buổi 1 .*chưa có ngành/);
+  const noSessions = await app.inject({
+    method: "PUT",
+    url: configUrl,
+    headers,
+    payload: { ...published, item: { ...published.item, sessions: [] } },
+  });
+  assert.equal(noSessions.statusCode, 400);
+  assert.match(noSessions.json().message, /Thêm ít nhất một buổi tổ chức/);
+  let current = (await app.inject({ url: configUrl, headers })).json().data;
+  const closed = await app.inject({
+    method: "PATCH",
+    url: configUrl,
+    headers,
+    payload: { revision: current.revision, isOpen: false },
+  });
+  assert.equal(closed.statusCode, 200);
+  assert.equal((await app.inject(publicConfig)).statusCode, 200);
+  assert.equal(
+    (
+      await app.inject({
+        method: "POST",
+        url,
+        payload: { ...input(), sessionIds: [item.sessions[0].id] },
+      })
+    ).json().code,
+    "REGISTRATION_CLOSED",
+  );
+  current = closed.json().data;
+  const privateEvent = await app.inject({
+    method: "PATCH",
+    url: configUrl,
+    headers,
+    payload: {
+      revision: current.revision,
+      visibility: "PRIVATE",
+      isOpen: true,
+    },
+  });
+  assert.equal(privateEvent.statusCode, 200);
+  assert.equal((await app.inject(publicConfig)).statusCode, 404);
+  mockMethod(t, prisma.siteContent, "findMany", async ({ where }) => {
+    assert.equal(where.key.not, "event.next-move.configuration");
+    return [];
+  });
+  assert.deepEqual((await app.inject("/api/public/site-content?locale=vi")).json().data.contents, []);
+  assert.equal(
+    (
+      await app.inject({
+        method: "POST",
+        url,
+        payload: { ...input(), sessionIds: [item.sessions[0].id] },
+      })
+    ).statusCode,
+    404,
+  );
+  assert.equal(
+    (await app.inject({ url: configUrl, headers })).json().data.item.visibility,
+    "PRIVATE",
+  );
 });
 
 test("event CMS protects personal data and permits managers to filter and update registrations", async (t) => {

@@ -250,6 +250,8 @@ model KnowledgeAttachment {
 }
 
 model ManagedEvent {
+  isOpen              Boolean  @default(true) @map("is_open")
+  visibility          String   @default("PUBLIC") @db.VarChar(10)
   formDesign          Json     @default("{}") @map("form_design")
   id                  String   @id @default(uuid())
   title               String   @db.VarChar(250)

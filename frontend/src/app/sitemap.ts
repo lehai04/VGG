@@ -4,13 +4,15 @@ import { isPublicSectionVisible } from "@/lib/public-sections";
 import { menuGroups } from "@/data/site";
 import { websiteProgrammes } from '@/lib/website-content';
 import { locales } from "@/lib/i18n";
+import { getNextMoveConfiguration } from "@/features/admissions/the-next-move/data";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const programmes=await websiteProgrammes();
+  const infoSession = await getNextMoveConfiguration();
   const base = publicSiteOrigin();
   const paths = [
     { path: "", changeFrequency: "weekly" as const, priority: 1 },
-    { path: "/admissions/the-next-move", changeFrequency: "weekly" as const, priority: 0.7 },
+    ...(infoSession.visibility === "PUBLIC" ? [{ path: "/admissions/the-next-move", changeFrequency: "weekly" as const, priority: 0.7 }] : []),
     ...menuGroups.filter((group) => isPublicSectionVisible(`/${group.slug}`)).map((group) => ({
       path: `/${group.slug}`,
       changeFrequency: "weekly" as const,

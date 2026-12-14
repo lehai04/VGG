@@ -79,6 +79,8 @@ function mock(t, delegate, key, replacement) {
 
 test("event definitions validate bilingual content, dates, time ranges and form choices", () => {
   const d = definition();
+  assert.equal(managedEventInput.parse(d).isOpen, true);
+  assert.equal(managedEventInput.parse(d).visibility, "PUBLIC");
   assert.equal(managedEventInput.safeParse(d).success, true);
   for (const invalid of [
     { ...d, enTitle: " " },
@@ -356,7 +358,8 @@ test("text schedules allow registration without selecting a session", async (t) 
     sessions: [],
     formDesign: {
       showSessionSelection: false,
-      scheduleHtml: '<p style="color:#d71936"><strong>Lịch tư vấn</strong></p><script>alert(1)</script>',
+      scheduleHtml:
+        '<p style="color:#d71936"><strong>Lịch tư vấn</strong></p><script>alert(1)</script>',
       enScheduleHtml: "<p>Counselling schedule</p>",
     },
   };
@@ -374,16 +377,114 @@ test("text schedules allow registration without selecting a session", async (t) 
   const app = await buildApp();
   t.after(() => app.close());
   const payload = {
-    requestId: randomUUID(), locale: "vi", sessionIds: [],
+    requestId: randomUUID(),
+    locale: "vi",
+    sessionIds: [],
     answers: { name: "An", email: "an@example.com", interest: ["mba"] },
     consent: true,
   };
   const url = `/api/public/events/${event.id}/registrations`;
-  assert.equal((await app.inject({ method: "POST", url, payload })).statusCode, 201);
+  assert.equal(
+    (await app.inject({ method: "POST", url, payload })).statusCode,
+    201,
+  );
   assert.deepEqual(receipt.sessionIds, []);
-  assert.equal((await app.inject({ method: "POST", url,
-    payload: { ...payload, requestId: randomUUID(), sessionIds: ["morning"] },
-  })).statusCode, 422);
+  assert.equal(
+    (
+      await app.inject({
+        method: "POST",
+        url,
+        payload: {
+          ...payload,
+          requestId: randomUUID(),
+          sessionIds: ["morning"],
+        },
+      })
+    ).statusCode,
+    422,
+  );
+});
+
+test("event status and privacy are enforced by public APIs and protected CMS updates", async (t) => {
+  const event = {
+    ...definition(),
+    id: randomUUID(),
+    isOpen: true,
+    visibility: "PUBLIC",
+  };
+  let manager = true;
+  mock(t, prisma.consultationSession, "findUnique", async () => ({
+    expiresAt: new Date(Date.now() + 60000),
+    staff: { disabled: false, canManageContent: manager },
+  }));
+  mock(t, prisma.managedEvent, "findUnique", async () => event);
+  mock(t, prisma.managedEvent, "updateMany", async ({ data }) => {
+    Object.assign(event, data);
+    return { count: 1 };
+  });
+  mock(t, prisma.managedEvent, "findMany", async ({ where }) => {
+    assert.deepEqual(where, { visibility: "PUBLIC" });
+    return event.visibility === "PUBLIC" ? [event] : [];
+  });
+  mock(t, prisma.managedEvent, "count", async ({ where }) => {
+    assert.deepEqual(where, { visibility: "PUBLIC" });
+    return event.visibility === "PUBLIC" ? 1 : 0;
+  });
+  mock(t, prisma.managedEventSubmission, "findUnique", async () => null);
+  mock(t, prisma.managedEventSubmission, "upsert", async ({ create }) => ({
+    ...create,
+    id: randomUUID(),
+  }));
+  const app = await buildApp();
+  t.after(() => app.close());
+  const statusUrl = `/api/admin/events/${event.id}/status`;
+  const patch = (payload, headers = mutation) =>
+    app.inject({ method: "PATCH", url: statusUrl, headers, payload });
+  assert.equal(
+    (
+      await patch(
+        { isOpen: false },
+        { origin: mutation.origin, "x-vgg-admin": "1" },
+      )
+    ).statusCode,
+    401,
+  );
+  assert.equal((await patch({ isOpen: false }, cookie)).statusCode, 403);
+  manager = false;
+  assert.equal((await patch({ isOpen: false })).statusCode, 403);
+  manager = true;
+  assert.equal((await patch({ isOpen: false })).statusCode, 200);
+  const payload = {
+    requestId: randomUUID(),
+    locale: "vi",
+    sessionIds: ["morning"],
+    answers: { name: "An", email: "an@example.com", interest: ["mba"] },
+    consent: true,
+  };
+  const submit = () =>
+    app.inject({
+      method: "POST",
+      url: `/api/public/events/${event.id}/registrations`,
+      payload: { ...payload, requestId: randomUUID() },
+    });
+  assert.equal((await submit()).statusCode, 409);
+  assert.equal(
+    (await app.inject(`/api/public/events/${event.id}`)).statusCode,
+    200,
+  );
+  assert.equal(
+    (await patch({ visibility: "PRIVATE", isOpen: true })).statusCode,
+    200,
+  );
+  assert.equal(
+    (await app.inject(`/api/public/events/${event.id}`)).statusCode,
+    404,
+  );
+  assert.equal((await app.inject("/api/public/events")).json().data.total, 0);
+  assert.equal((await submit()).statusCode, 404);
+  assert.equal((await patch({ visibility: "PUBLIC" })).statusCode, 200);
+  assert.equal((await submit()).statusCode, 201);
+  assert.equal((await patch({ visibility: "unknown" })).statusCode, 400);
 });
 
 test("registration rejects disabled, expired or foreign sessions and malformed answers", async (t) => {

@@ -86,7 +86,8 @@ export function EventRegistrationForm({
         )}
       </p>
     </section>
-  ) : event.registrationEnabled && chooseSessions && !availableSessionIds.length ? (
+  ) : event.isOpen === false ||
+    (event.registrationEnabled && chooseSessions && !availableSessionIds.length) ? (
     <section className={styles.card}>
       <h2>{t("Đã kết thúc đăng ký", "Registration closed")}</h2>
       <p>

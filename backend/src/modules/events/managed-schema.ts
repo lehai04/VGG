@@ -154,6 +154,8 @@ export const fieldInput = z
   .refine((f) => uniqueIds(f.options), "Mã đáp án bị trùng.");
 export const managedEventInput = z
   .strictObject({
+    isOpen: z.boolean().default(true),
+    visibility: z.enum(["PUBLIC", "PRIVATE"]).default("PUBLIC"),
     title: label,
     enTitle: label,
     description: z

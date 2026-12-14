@@ -1,5 +1,7 @@
 // Public data contract: keep browser consumers independent of backend validators.
 export type EventDefinition = {
+  isOpen: boolean;
+  visibility: "PUBLIC" | "PRIVATE";
   title: string;
   enTitle: string;
   description: string;

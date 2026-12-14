@@ -241,6 +241,8 @@ export function newEventDefinition(): EventDefinition {
     description: "",
     enDescription: "",
     registrationEnabled: true,
+    isOpen: true,
+    visibility: "PUBLIC",
     sessions: [
       {
         id: "session-1",

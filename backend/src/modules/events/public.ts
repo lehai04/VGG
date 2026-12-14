@@ -5,10 +5,8 @@ import { prisma } from "../../shared/database/prisma.js";
 import { fail, ok } from "../../shared/http/response.js";
 import event from "./next-move.json" with { type: "json" };
 import { isNextMoveSessionOpen } from "./next-move-schedule.js";
+import { readNextMoveConfiguration } from "./next-move-config.js";
 
-const programmes = new Set(
-  event.sessions.flatMap((session) => session.programs.map(([id]) => id)),
-);
 export const eventRegistrationInput = z.strictObject({
   requestId: z.uuid(),
   eventId: z.literal(event.id),
@@ -31,19 +29,11 @@ export const eventRegistrationInput = z.strictObject({
     .transform((value) => value.replace(/[ ().-]/g, ""))
     .pipe(z.string().regex(/^\+?\d{8,15}$/)),
   isVluAlumnus: z.boolean(),
-  programme: z
-    .string()
-    .refine((value) => value === "chua-xac-dinh" || programmes.has(value)),
+  programme: z.string().min(1).max(190),
   sessionIds: z
-    .array(
-      z
-        .string()
-        .refine((value) =>
-          event.sessions.some((session) => session.id === value),
-        ),
-    )
+    .array(z.string().min(1).max(100))
     .min(1)
-    .max(3)
+    .max(30)
     .transform((value) => [...new Set(value)].sort()),
   applicationStage: z
     .enum(["tim-hieu", "chuan-bi-ho-so", "da-dang-ky"])
@@ -63,6 +53,16 @@ export const eventRegistrationInput = z.strictObject({
 });
 
 export async function eventPublicRoutes(app: FastifyInstance) {
+  app.get(
+    "/api/public/events/next-move/configuration",
+    async (_request, reply) => {
+      reply.header("Cache-Control", "no-store");
+      const configuration = await readNextMoveConfiguration();
+      if (configuration.item.visibility === "PRIVATE")
+        return fail(reply, 404, "Không tìm thấy sự kiện.", "NOT_FOUND");
+      return ok(reply, configuration);
+    },
+  );
   app.post(
     "/api/public/event-registrations",
     {
@@ -104,9 +104,35 @@ export async function eventPublicRoutes(app: FastifyInstance) {
               "Mã gửi đăng ký đã được sử dụng cho thông tin khác.",
               "REQUEST_CONFLICT",
             );
+      const { item: config } = await readNextMoveConfiguration();
+      if (config.visibility === "PRIVATE")
+        return fail(reply, 404, "Không tìm thấy sự kiện.", "NOT_FOUND");
+      if (!config.isOpen)
+        return fail(
+          reply,
+          409,
+          "Sự kiện đã đóng đăng ký.",
+          "REGISTRATION_CLOSED",
+        );
+      const programmes = new Set(
+        config.sessions.flatMap((s) => s.programs.map(([id]) => id)),
+      );
       if (
-        Date.now() > Date.parse(event.closesAt) ||
-        data.sessionIds.some((id) => !isNextMoveSessionOpen(id, Date.now()))
+        (data.programme !== "chua-xac-dinh" &&
+          !programmes.has(data.programme)) ||
+        data.sessionIds.some((id) => !config.sessions.some((s) => s.id === id))
+      )
+        return fail(
+          reply,
+          422,
+          "Ngành hoặc buổi tham dự đã thay đổi. Vui lòng tải lại form.",
+          "VALIDATION_ERROR",
+        );
+      if (
+        Date.now() > Date.parse(config.closesAt) ||
+        data.sessionIds.some(
+          (id) => !isNextMoveSessionOpen(id, Date.now(), config),
+        )
       )
         return fail(
           reply,
@@ -128,13 +154,11 @@ export async function eventPublicRoutes(app: FastifyInstance) {
           "Mã gửi đăng ký đã được sử dụng cho thông tin khác.",
           "REQUEST_CONFLICT",
         );
-      return reply
-        .code(201)
-        .send({
-          success: true,
-          data: { id: saved.id },
-          message: "Viện Sau đại học đã nhận đăng ký của bạn.",
-        });
+      return reply.code(201).send({
+        success: true,
+        data: { id: saved.id },
+        message: "Viện Sau đại học đã nhận đăng ký của bạn.",
+      });
     },
   );
 }

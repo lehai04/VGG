@@ -79,4 +79,26 @@ export async function managedEventAdminRoutes(app: FastifyInstance) {
       totalPages: Math.ceil(total / 20),
     });
   });
+  app.patch("/api/admin/events/:id/status", async (request, reply) => {
+    const { id } = params.parse(request.params);
+    const data = z
+      .strictObject({
+        isOpen: z.boolean().optional(),
+        visibility: z.enum(["PUBLIC", "PRIVATE"]).optional(),
+      })
+      .refine(
+        (value) => Object.keys(value).length > 0,
+        "Chọn trạng thái cần thay đổi.",
+      )
+      .parse(request.body);
+    const result = await prisma.managedEvent.updateMany({
+      where: { id },
+      data,
+    });
+    if (!result.count)
+      return fail(reply, 404, "Không tìm thấy sự kiện.", "NOT_FOUND");
+    return ok(reply, {
+      item: await prisma.managedEvent.findUnique({ where: { id } }),
+    });
+  });
 }

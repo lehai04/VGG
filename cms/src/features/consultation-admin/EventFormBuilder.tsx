@@ -331,6 +331,30 @@ export function EventCreator() {
   const eventInformation = (
     <section className={styles.panel}>
       <h2>{`Thông tin sự kiện · ${locale === "vi" ? "Tiếng Việt" : "English"}`}</h2>
+      <div className={styles.two}>
+        <label>
+          {lang("Trạng thái", "Status")}
+          <select
+            value={form.isOpen ? "OPEN" : "CLOSED"}
+            onChange={(e) => update({ isOpen: e.target.value === "OPEN" })}
+          >
+            <option value="OPEN">{lang("Đang mở", "Open")}</option>
+            <option value="CLOSED">{lang("Đã đóng", "Closed")}</option>
+          </select>
+        </label>
+        <label>
+          {lang("Quyền riêng tư", "Visibility")}
+          <select
+            value={form.visibility}
+            onChange={(e) =>
+              update({ visibility: e.target.value as "PUBLIC" | "PRIVATE" })
+            }
+          >
+            <option value="PUBLIC">{lang("Công khai", "Public")}</option>
+            <option value="PRIVATE">{lang("Riêng tư", "Private")}</option>
+          </select>
+        </label>
+      </div>
       <label>
         {lang("Tên sự kiện", "Event name")}
         <input

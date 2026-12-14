@@ -3,6 +3,28 @@
   margin: 0 auto;
   color: #17213c;
 }
+.eventTable .statusSelect {
+  min-width: 118px;
+  padding: 8px 12px;
+  border: 1px solid #c9e6d4;
+  border-radius: 8px;
+  background: #edf9f1;
+  color: #16703b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.eventTable .statusSelect[data-open="false"],
+.eventTable .statusSelect[data-visibility="PRIVATE"] {
+  background: #f2f3f6;
+  border-color: #d9dee8;
+  color: #647087;
+}
+.eventTable .statusSelect:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
 .heading,
 .row,
 .actions {
