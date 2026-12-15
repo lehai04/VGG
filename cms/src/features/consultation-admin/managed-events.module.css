@@ -3,8 +3,10 @@
   margin: 0 auto;
   color: #17213c;
 }
-.eventTable .statusSelect {
-  min-width: 118px;
+.workspace .eventTable .statusSelect {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 8px 12px;
   border: 1px solid #c9e6d4;
   border-radius: 8px;
@@ -197,6 +199,8 @@
 }
 .eventTableWrap {
   overflow-x: auto;
+  max-width: 100%;
+  overscroll-behavior-x: contain;
   background: white;
   border: 1px solid #dce4ef;
   border-radius: 16px;
@@ -204,10 +208,31 @@
 }
 .eventTable {
   width: 100%;
-  min-width: 1280px;
+  min-width: 1420px;
   border-collapse: collapse;
   table-layout: fixed;
   font-size: 15px;
+}
+.selectColumn {
+  width: 48px;
+}
+.imageColumn {
+  width: 128px;
+}
+.categoryColumn {
+  width: 128px;
+}
+.authorColumn {
+  width: 144px;
+}
+.dateColumn {
+  width: 128px;
+}
+.statusColumn {
+  width: 152px;
+}
+.actionsColumn {
+  width: 224px;
 }
 .eventTable th {
   background: #f7f9fb;
@@ -253,10 +278,9 @@
   width: 110px;
 }
 .eventTable .titleCell {
-  width: 32%;
+  overflow-wrap: anywhere;
 }
 .eventTable .functionCell {
-  width: 165px;
   text-align: center;
 }
 .eventThumbnail {
@@ -329,6 +353,7 @@
 }
 .workspace .rowActions a,
 .workspace .rowActions button {
+  flex: 0 0 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

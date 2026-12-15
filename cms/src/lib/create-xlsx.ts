@@ -20,6 +20,7 @@ export function createXlsx(
     frozenRows = 3,
     mergeTitle = true,
     vndColumn = -1,
+    hyperlinkColumns = [] as number[],
     widths = [8, 16, 22, 20, 34, 36, 20, 20, 24, 27, 48],
   } = {},
 ) {
@@ -39,12 +40,19 @@ export function createXlsx(
   const mergedTitle = mergeTitle
     ? `<mergeCells count="1"><mergeCell ref="A1:${finalColumn}1"/></mergeCells>`
     : "";
+  const hyperlinks: { cell: string; url: string }[] = [];
   const sheetRows = rows
     .map(
       ({ values, style, height }, rowIndex) =>
         `<row r="${rowIndex + 1}"${height ? ` ht="${height}" customHeight="1"` : ""}>${values
           .map((value, columnIndex) => {
             const cell = columnName(columnIndex) + (rowIndex + 1);
+            if (
+              hyperlinkColumns.includes(columnIndex) &&
+              typeof value === "string" &&
+              /^https?:\/\/[^\s<>]+$/.test(value)
+            )
+              hyperlinks.push({ cell, url: value });
             if (
               columnIndex === vndColumn &&
               typeof value === "number" &&
@@ -79,7 +87,7 @@ export function createXlsx(
     },
     {
       name: "xl/worksheets/sheet1.xml",
-      content: `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:${finalColumn}${rows.length}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="${frozenRows}" topLeftCell="A${frozenRows + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${columns}</cols><sheetData>${sheetRows}</sheetData>${mergedTitle}</worksheet>`,
+      content: `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:${finalColumn}${rows.length}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="${frozenRows}" topLeftCell="A${frozenRows + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${columns}</cols><sheetData>${sheetRows}</sheetData>${mergedTitle}${hyperlinks.length ? `<hyperlinks>${hyperlinks.map((link, i) => `<hyperlink ref="${link.cell}" r:id="rId${i + 1}"/>`).join("")}</hyperlinks>` : ""}</worksheet>`,
     },
     {
       name: "xl/styles.xml",
@@ -87,6 +95,11 @@ export function createXlsx(
         '<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0&quot; VNĐ&quot;"/></numFmts><fonts count="3"><font><sz val="11"/><color theme="1"/><name val="Arial"/></font><font><b/><sz val="14"/><color rgb="FF000000"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FF000000"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF9CC2E5"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
     },
   ];
+  if (hyperlinks.length)
+    files.push({
+      name: "xl/worksheets/_rels/sheet1.xml.rels",
+      content: `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${hyperlinks.map((link, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xmlEscape(link.url)}" TargetMode="External"/>`).join("")}</Relationships>`,
+    });
   const encoder = new TextEncoder();
   const crc32 = (bytes: Uint8Array) => {
     let crc = 0xffffffff;

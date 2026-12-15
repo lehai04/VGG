@@ -69,6 +69,53 @@ const mutation = {
   origin: process.env.CMS_APP_URL,
   "x-vgg-admin": "1",
 };
+
+test("CMS registration export supports 100-row pages and returns complete answers", async (t) => {
+  const eventId = randomUUID();
+  const answers = {
+    name: "Test",
+    programme: ["mba", "it"],
+    extra: "Full answer",
+  };
+  mock(t, prisma.consultationSession, "findUnique", async () => ({
+    expiresAt: new Date(Date.now() + 60000),
+    staff: { disabled: false, canManageContent: true },
+  }));
+  mock(t, prisma.managedEvent, "findUnique", async () => ({
+    ...definition(),
+    id: eventId,
+  }));
+  mock(
+    t,
+    prisma.managedEventSubmission,
+    "findMany",
+    async ({ skip, take, where, select }) => {
+      assert.equal(skip, 100);
+      assert.equal(take, 100);
+      assert.equal(where.eventId, eventId);
+      assert.equal(select.answers, true);
+      return [
+        {
+          id: randomUUID(),
+          answers,
+          sessionIds: ["s1"],
+          locale: "en",
+          createdAt: new Date(),
+        },
+      ];
+    },
+  );
+  mock(t, prisma.managedEventSubmission, "count", async () => 101);
+  const app = await buildApp();
+  t.after(() => app.close());
+  const response = await app.inject({
+    url: `/api/admin/events/${eventId}/registrations?page=2&limit=100`,
+    headers: cookie,
+  });
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.json().data.totalPages, 2);
+  assert.deepEqual(response.json().data.items[0].answers, answers);
+});
 function mock(t, delegate, key, replacement) {
   const old = delegate[key];
   delegate[key] = replacement;

@@ -91,6 +91,7 @@ export async function eventAdminRoutes(app: FastifyInstance) {
         programme: z.string().max(190).optional(),
         session: z.string().max(30).optional(),
         status: z.enum(ConsultationStatus).optional(),
+        export: z.literal("1").optional(),
       })
       .parse(request.query);
     const where: Prisma.EventRegistrationWhereInput = {
@@ -121,6 +122,17 @@ export async function eventAdminRoutes(app: FastifyInstance) {
           sessionIds: true,
           status: true,
           createdAt: true,
+          ...(query.export
+            ? {
+                isVluAlumnus: true,
+                applicationStage: true,
+                question: true,
+                notes: true,
+                consentVersion: true,
+                consentAt: true,
+                attribution: true,
+              }
+            : {}),
         },
       }),
       prisma.eventRegistration.count({ where }),

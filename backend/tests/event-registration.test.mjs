@@ -412,7 +412,11 @@ test("CMS configuration persists edits, protects access, detects conflicts and d
     assert.equal(where.key.not, "event.next-move.configuration");
     return [];
   });
-  assert.deepEqual((await app.inject("/api/public/site-content?locale=vi")).json().data.contents, []);
+  assert.deepEqual(
+    (await app.inject("/api/public/site-content?locale=vi")).json().data
+      .contents,
+    [],
+  );
   assert.equal(
     (
       await app.inject({
@@ -445,9 +449,10 @@ test("event CMS protects personal data and permits managers to filter and update
     expiresAt: new Date(Date.now() + 60000),
     staff: { disabled: false, canManageContent: manager },
   }));
-  let where;
+  let where, selectedFields;
   mockMethod(t, prisma.eventRegistration, "findMany", async (args) => {
     where = args.where;
+    selectedFields = args.select;
     return [row];
   });
   mockMethod(t, prisma.eventRegistration, "count", async () => 1);
@@ -475,6 +480,24 @@ test("event CMS protects personal data and permits managers to filter and update
   assert.equal(where.programme, "quan-tri-kinh-doanh");
   assert.equal(where.status, "NEW");
   assert.equal(where.OR.length, 3);
+  assert.equal(selectedFields.question, undefined);
+  const exported = await app.inject({
+    url: `${admin}?export=1&limit=100`,
+    headers,
+  });
+  assert.equal(exported.statusCode, 200);
+  for (const key of [
+    "isVluAlumnus",
+    "applicationStage",
+    "question",
+    "notes",
+    "consentVersion",
+    "consentAt",
+    "attribution",
+  ])
+    assert.equal(selectedFields[key], true);
+  assert.equal(selectedFields.payloadHash, undefined);
+  assert.equal(selectedFields.requestId, undefined);
   const detail = (await app.inject({ url: `${admin}/${id}`, headers })).json()
     .data.item;
   assert.equal(detail.payloadHash, undefined);

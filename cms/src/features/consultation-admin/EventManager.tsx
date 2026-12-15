@@ -15,6 +15,14 @@ import { createXlsx } from "@/lib/create-xlsx";
 import type { ManagedEventInput } from "../../../../backend/src/modules/events/managed-schema";
 import { EventCreator } from "./EventFormBuilder";
 import { NextMoveEditor } from "./NextMoveEditor";
+import {
+  collectRegistrationPages,
+  combineRegistrationExports,
+  infoSessionRegistrationExport,
+  type InfoSessionExportEntry,
+  type ExportSheet,
+  managedRegistrationExport,
+} from "./registration-exports";
 import type { NextMoveConfig } from "../../../../backend/src/modules/events/next-move-schedule";
 import { adminApi, displayDate } from "./api";
 import styles from "./managed-events.module.css";
@@ -55,6 +63,8 @@ function EventList() {
   }>();
   const [updating, setUpdating] = useState<string>();
   const [notice, setNotice] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
   const [editInfoSession, setEditInfoSession] = useState(false);
   const [listing, setListing] = useState<Listing>();
   const [page, setPage] = useState(1);
@@ -183,44 +193,71 @@ function EventList() {
   ];
   const selected = rows.filter((row) => selectedIds.includes(row.id));
   const allSelected = rows.length > 0 && selected.length === rows.length;
-  function exportSelected() {
-    const file = createXlsx(
-      [
+  async function exportSelected() {
+    if (!selected.length || exporting) return;
+    setExporting(true);
+    setExportError("");
+    try {
+      const sheets: ExportSheet[] = [];
+      for (const row of selected) {
+        if (row.id === "legacy-next-move") {
+          const config = await adminApi<{ item: NextMoveConfig }>(
+            "event-registrations/configuration",
+          );
+          const entries = await collectRegistrationPages(async (page) =>
+            adminApi<{
+              items: InfoSessionExportEntry[];
+              total: number;
+              totalPages: number;
+            }>(`event-registrations?export=1&limit=100&page=${page}`),
+          );
+          const sheet = infoSessionRegistrationExport(entries, config.item);
+          sheets.push({
+            ...sheet,
+            headers: ["Sự kiện", ...sheet.headers],
+            widths: [45, ...sheet.widths],
+            rows: sheet.rows.map((values) => [row.title, ...values]),
+          });
+        } else {
+          let event: EventItem | undefined;
+          const entries = await collectRegistrationPages(async (page) => {
+            const result = await adminApi<RegistrationListing>(
+              `events/${row.id}/registrations?limit=100&page=${page}`,
+            );
+            event ??= result.event;
+            return result;
+          });
+          sheets.push(managedRegistrationExport(entries, event!));
+        }
+      }
+      const sheet = combineRegistrationExports(sheets);
+      const file = createXlsx(
+        [
+          { values: sheet.headers, style: 2 },
+          ...sheet.rows.map((values) => ({ values, style: 3 })),
+        ],
         {
-          values: [
-            "Tên sự kiện",
-            "Tên tiếng Anh",
-            "Người đăng",
-            "Ngày đăng",
-            "Đăng ký",
-            "Đường dẫn",
-          ],
-          style: 2,
+          name: "Đăng ký sự kiện",
+          frozenRows: 1,
+          mergeTitle: false,
+          widths: sheet.widths,
         },
-        ...selected.map((row) => ({
-          values: [
-            row.title,
-            row.enTitle,
-            row.authorName || "Chưa ghi nhận",
-            row.publishedAt ? displayDate(row.publishedAt) : "Chưa ghi nhận",
-            row.registrationCount ?? "",
-            `${website}/vi${row.path}`,
-          ],
-        })),
-      ],
-      {
-        name: "Sự kiện",
-        frozenRows: 1,
-        mergeTitle: false,
-        widths: [50, 50, 28, 24, 16, 60],
-      },
-    );
-    const url = URL.createObjectURL(file);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "Danh-sach-su-kien.xlsx";
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      );
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Danh-sach-dang-ky-su-kien.xlsx";
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      setExportError(
+        err instanceof Error
+          ? err.message
+          : "Không thể xuất thông tin đăng ký.",
+      );
+    } finally {
+      setExporting(false);
+    }
   }
   if (active)
     return (
@@ -245,6 +282,7 @@ function EventList() {
         </Link>
       </header>
       {notice ? <p role="status">{notice}</p> : null}
+      {exportError ? <p role="alert">{exportError}</p> : null}
       <form
         className={styles.searchBar}
         onSubmit={(e) => {
@@ -291,9 +329,13 @@ function EventList() {
             {selected.length ? (
               <div className={styles.actions}>
                 <span>Đã chọn {selected.length}</span>
-                <button type="button" onClick={exportSelected}>
+                <button
+                  type="button"
+                  disabled={exporting}
+                  onClick={() => void exportSelected()}
+                >
                   <Download size={16} />
-                  Xuất danh sách đã chọn
+                  {exporting ? "Đang xuất…" : "Xuất đăng ký đầy đủ"}
                 </button>
                 <button type="button" onClick={() => setSelectedIds([])}>
                   Bỏ chọn
@@ -306,6 +348,17 @@ function EventList() {
               className={styles.eventTable}
               aria-label="Danh sách sự kiện đã đăng"
             >
+              <colgroup>
+                <col className={styles.selectColumn} />
+                <col className={styles.imageColumn} />
+                <col />
+                <col className={styles.categoryColumn} />
+                <col className={styles.authorColumn} />
+                <col className={styles.dateColumn} />
+                <col className={styles.statusColumn} />
+                <col className={styles.statusColumn} />
+                <col className={styles.actionsColumn} />
+              </colgroup>
               <thead>
                 <tr>
                   <th className={styles.selectCell}>
@@ -551,6 +604,8 @@ function EventList() {
 }
 
 function Registrations({ id, onBack }: { id: string; onBack: () => void }) {
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
   const [data, setData] = useState<RegistrationListing>();
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
@@ -571,12 +626,60 @@ function Registrations({ id, onBack }: { id: string; onBack: () => void }) {
       });
     return () => controller.abort();
   }, [id, page, retry]);
+  async function exportRegistrations() {
+    if (!data || exporting) return;
+    setExporting(true);
+    setExportError("");
+    try {
+      const entries = await collectRegistrationPages(async (page) =>
+        adminApi<RegistrationListing>(
+          `events/${id}/registrations?page=${page}&limit=100`,
+        ),
+      );
+      const sheet = managedRegistrationExport(entries, data.event);
+      const workbook = createXlsx(
+        [
+          { values: sheet.headers, style: 2 },
+          ...sheet.rows.map((values) => ({ values, style: 3 })),
+        ],
+        {
+          name: "Đăng ký sự kiện",
+          mergeTitle: false,
+          frozenRows: 1,
+          widths: sheet.widths,
+        },
+      );
+      const url = URL.createObjectURL(workbook);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Dang-ky-su-kien-${id}.xlsx`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      setExportError(
+        err instanceof Error
+          ? err.message
+          : "Không thể xuất thông tin đăng ký.",
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
   return (
     <section className={styles.workspace}>
       <header className={styles.heading}>
         <h1>Danh sách đăng ký</h1>
+        <button
+          type="button"
+          disabled={exporting || !data?.total}
+          onClick={() => void exportRegistrations()}
+        >
+          <Download size={17} />
+          {exporting ? "Đang xuất…" : "Xuất Excel đầy đủ"}
+        </button>
         <button onClick={onBack}>Về danh sách sự kiện</button>
       </header>
+      {exportError ? <p role="alert">{exportError}</p> : null}
       {error ? (
         <p role="alert">
           {error}{" "}

@@ -13,6 +13,10 @@ import {
 import { cmsPath } from "@/lib/cms-path";
 import { createXlsx } from "@/lib/create-xlsx";
 import {
+  knowledgeRegistrationExport,
+  type KnowledgeExportEntry,
+} from "./registration-exports";
+import {
   attachmentLabels,
   educationFields,
   formatKnowledgeTuition,
@@ -82,6 +86,8 @@ export function KnowledgeWorkspace() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [deleteNotice, setDeleteNotice] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
   const [active, setActive] = useState<Entry>();
   const [detail, setDetail] = useState<Detail>();
   const [detailError, setDetailError] = useState("");
@@ -154,61 +160,102 @@ export function KnowledgeWorkspace() {
   }
 
   async function deleteSelected() {
-    if (!selected.size || loading || deleting) return;
+    if (!selected.size || loading || deleting || exporting) return;
     const ids = [...selected];
-    if (!window.confirm(`Xóa vĩnh viễn ${ids.length} hồ sơ đã chọn và các tệp đính kèm?`)) return;
+    if (
+      !window.confirm(
+        `Xóa vĩnh viễn ${ids.length} hồ sơ đã chọn và các tệp đính kèm?`,
+      )
+    )
+      return;
 
     setDeleting(true);
     setDeleteError("");
     setDeleteNotice("");
     try {
-      const { count } = await adminApi<{ count: number }>(resource, "DELETE", { ids });
-      setItems((current) => current?.filter((entry) => !selected.has(entry.id)));
+      const { count } = await adminApi<{ count: number }>(resource, "DELETE", {
+        ids,
+      });
+      setItems((current) =>
+        current?.filter((entry) => !selected.has(entry.id)),
+      );
       setSelected(new Set());
-      setDeleteNotice(count > 0 ? `Đã xóa ${count} hồ sơ.` : "Các hồ sơ đã chọn không còn trong danh sách.");
+      setDeleteNotice(
+        count > 0
+          ? `Đã xóa ${count} hồ sơ.`
+          : "Các hồ sơ đã chọn không còn trong danh sách.",
+      );
       refresh();
     } catch (error) {
-      setDeleteError(error instanceof Error ? error.message : "Vui lòng thử lại.");
+      setDeleteError(
+        error instanceof Error ? error.message : "Vui lòng thử lại.",
+      );
     } finally {
       setDeleting(false);
     }
   }
 
-  function exportSelected() {
-    const rows = (items ?? []).filter((entry) => selected.has(entry.id));
-    if (!rows.length) return;
-    const workbook = createXlsx(
-      [
+  async function exportSelected() {
+    const ids = (items ?? [])
+      .filter((entry) => selected.has(entry.id))
+      .map((entry) => entry.id);
+    if (!ids.length || exporting) return;
+    setExporting(true);
+    setExportError("");
+    try {
+      const byId = new Map<string, KnowledgeExportEntry>();
+      for (let offset = 0; offset < ids.length; offset += 100) {
+        const batch = ids.slice(offset, offset + 100);
+        const result = await adminApi<{ items: KnowledgeExportEntry[] }>(
+          `${resource}/export`,
+          "POST",
+          { ids: batch },
+        );
+        for (const entry of result.items) {
+          if (!batch.includes(entry.id) || byId.has(entry.id))
+            throw new Error("Danh sách hồ sơ đã thay đổi. Vui lòng xuất lại.");
+          byId.set(entry.id, entry);
+        }
+      }
+      if (byId.size !== ids.length)
+        throw new Error("Chưa tải đủ hồ sơ đã chọn. Vui lòng xuất lại.");
+      const sheet = knowledgeRegistrationExport(
+        ids.map((id) => byId.get(id)!),
+        (id) =>
+          new URL(
+            cmsPath(`/api/admin/${resource}/file/${id}`),
+            window.location.origin,
+          ).href,
+      );
+      const workbook = createXlsx(
+        [
+          { values: sheet.headers, style: 2 },
+          ...sheet.rows.map((values) => ({ values, style: 3 })),
+        ],
         {
-          values: [
-            ...columns.map(([, label]) => label),
-            "Học phần đã đăng ký",
-            "Học phí tạm tính",
-          ],
-          style: 2,
+          name: "Bổ sung kiến thức",
+          frozenRows: 1,
+          mergeTitle: false,
+          widths: sheet.widths,
+          vndColumn: sheet.vndColumn,
+          hyperlinkColumns: sheet.hyperlinkColumns,
         },
-        ...rows.map((entry) => ({
-          values: [
-            ...columns.map(([key]) => valueFor(entry, key)),
-            entry.courses?.join("; "),
-            entry.estimatedTuition,
-          ],
-        })),
-      ],
-      {
-        name: "Bổ sung kiến thức",
-        frozenRows: 1,
-        mergeTitle: false,
-        widths: [30, 34, 18, 32, 36, 24, 66, 23],
-        vndColumn: columns.length + 1,
-      },
-    );
-    const url = URL.createObjectURL(workbook);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "Danh sách đăng ký bổ sung kiến thức.xlsx";
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      );
+      const url = URL.createObjectURL(workbook);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Danh sách đăng ký bổ sung kiến thức.xlsx";
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      setExportError(
+        err instanceof Error
+          ? err.message
+          : "Không thể xuất đầy đủ hồ sơ. Vui lòng thử lại.",
+      );
+    } finally {
+      setExporting(false);
+    }
   }
 
   return (
@@ -319,7 +366,7 @@ export function KnowledgeWorkspace() {
         <section
           className={styles.listCard}
           aria-labelledby="knowledge-list-heading"
-          aria-busy={loading || deleting}
+          aria-busy={loading || deleting || exporting}
         >
           <header className={styles.listHeader}>
             <div className={styles.listTitle}>
@@ -332,7 +379,7 @@ export function KnowledgeWorkspace() {
               <button
                 type="button"
                 className={styles.refresh}
-                disabled={loading || deleting}
+                disabled={loading || deleting || exporting}
                 onClick={refresh}
               >
                 <RefreshCw size={16} aria-hidden="true" /> Làm mới
@@ -342,25 +389,44 @@ export function KnowledgeWorkspace() {
                   <button
                     type="button"
                     className={styles.export}
-                    disabled={!selected.size || loading || deleting}
-                    onClick={exportSelected}
+                    disabled={
+                      !selected.size || loading || deleting || exporting
+                    }
+                    onClick={() => void exportSelected()}
                   >
-                    <ArrowDownToLine size={17} aria-hidden="true" /> Xuất Excel
+                    <ArrowDownToLine size={17} aria-hidden="true" />{" "}
+                    {exporting ? "Đang xuất…" : "Xuất Excel đầy đủ"}
                   </button>
                   <button
                     type="button"
                     className={styles.delete}
-                    disabled={!selected.size || loading || deleting}
+                    disabled={
+                      !selected.size || loading || deleting || exporting
+                    }
                     onClick={deleteSelected}
                   >
-                    <Trash2 size={17} aria-hidden="true" /> {deleting ? "Đang xóa…" : "Xóa đã chọn"}
+                    <Trash2 size={17} aria-hidden="true" />{" "}
+                    {deleting ? "Đang xóa…" : "Xóa đã chọn"}
                   </button>
                 </>
               )}
             </div>
           </header>
-          {deleteNotice && <p className={styles.selection} role="status">{deleteNotice}</p>}
-          {deleteError && <p className={styles.selection} role="alert">Không thể xóa hồ sơ. {deleteError}</p>}
+          {deleteNotice && (
+            <p className={styles.selection} role="status">
+              {deleteNotice}
+            </p>
+          )}
+          {exportError && (
+            <p className={styles.selection} role="alert">
+              {exportError}
+            </p>
+          )}
+          {deleteError && (
+            <p className={styles.selection} role="alert">
+              Không thể xóa hồ sơ. {deleteError}
+            </p>
+          )}
           {loadError ? (
             <div className={styles.empty} role="alert">
               <h3>Không tải được danh sách</h3>
@@ -399,7 +465,7 @@ export function KnowledgeWorkspace() {
                             type="checkbox"
                             aria-label="Chọn tất cả hồ sơ"
                             checked={allSelected}
-                            disabled={deleting}
+                            disabled={deleting || exporting}
                             onChange={(event) =>
                               setSelected(
                                 new Set(
@@ -428,7 +494,7 @@ export function KnowledgeWorkspace() {
                             type="checkbox"
                             aria-label={`Chọn hồ sơ của ${entry.fullName}`}
                             checked={selected.has(entry.id)}
-                            disabled={deleting}
+                            disabled={deleting || exporting}
                             onChange={(event) =>
                               selectRow(entry.id, event.target.checked)
                             }
@@ -440,7 +506,7 @@ export function KnowledgeWorkspace() {
                               <button
                                 className={styles.link}
                                 type="button"
-                                disabled={deleting}
+                                disabled={deleting || exporting}
                                 onClick={() => showDetail(entry)}
                               >
                                 {entry.fullName}

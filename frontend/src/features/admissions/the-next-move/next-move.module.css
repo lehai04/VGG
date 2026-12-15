@@ -59,15 +59,16 @@
   color: var(--form-muted);
 }
 .page .session {
-  padding-block: 14px;
+  padding-block: 22px;
   border-bottom: 1px solid var(--form-line);
 }
 .page .session:last-child {
   border: 0;
 }
 .page .session h3 {
-  font-size: 15px;
-  margin: 6px 0;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 10px 0 14px;
 }
 .page .session p {
   font-size: 14px;
@@ -78,6 +79,34 @@
   color: var(--form-red-text);
   font-size: 14px;
   font-weight: 700;
+}
+.page .programmeList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.programmeList li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--form-rose);
+  color: var(--form-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.programmeList li::before {
+  content: "";
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--form-red-text);
+  transform: translateY(-2px);
 }
 .formArea {
   scroll-margin-top: 120px;

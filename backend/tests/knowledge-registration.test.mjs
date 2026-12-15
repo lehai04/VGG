@@ -50,9 +50,29 @@ test("knowledge registration validates submissions, rejects duplicate CCCD, and 
     };
     return { id: saved.id };
   };
-  prisma.knowledgeRegistration.findMany = async ({ select }) => [
-    Object.fromEntries(Object.keys(select).map((key) => [key, saved[key]])),
-  ];
+  prisma.knowledgeRegistration.findMany = async ({ select, where }) => {
+    if (where && !where.id.in.includes(saved.id)) return [];
+    return [
+      Object.fromEntries(
+        Object.keys(select).map((key) => {
+          if (key !== "attachments") return [key, saved[key]];
+          assert.deepEqual(select.attachments.select, {
+            id: true,
+            field: true,
+            filename: true,
+          });
+          return [
+            key,
+            saved.attachments.map(({ id, field, filename }) => ({
+              id,
+              field,
+              filename,
+            })),
+          ];
+        }),
+      ),
+    ];
+  };
   prisma.knowledgeRegistration.findUnique = async ({ where }) => {
     if (where.id !== saved.id) return null;
     return {
@@ -132,7 +152,10 @@ test("knowledge registration validates submissions, rejects duplicate CCCD, and 
       payload: Buffer.from(await request.arrayBuffer()),
     });
   }
-  const invalidFields = await submit({ citizenId: "not-a-cccd", email: "bad-email" });
+  const invalidFields = await submit({
+    citizenId: "not-a-cccd",
+    email: "bad-email",
+  });
   assert.equal(invalidFields.statusCode, 400);
   assert.equal(invalidFields.json().code, "VALIDATION_ERROR");
   assert.deepEqual(invalidFields.json().fields, ["citizenId", "email"]);
@@ -205,18 +228,63 @@ test("knowledge registration validates submissions, rejects duplicate CCCD, and 
     deleted = true;
     return { count };
   };
-  const mutationHeaders = { origin: process.env.CMS_APP_URL, "x-vgg-admin": "1" };
+  const mutationHeaders = {
+    origin: process.env.CMS_APP_URL,
+    "x-vgg-admin": "1",
+  };
   const remove = (payload, requestHeaders) =>
-    app.inject({ url: adminUrl, method: "DELETE", headers: requestHeaders, payload });
+    app.inject({
+      url: adminUrl,
+      method: "DELETE",
+      headers: requestHeaders,
+      payload,
+    });
   const selection = { ids: [saved.id, missingId, saved.id] };
   assert.equal((await remove(selection, mutationHeaders)).statusCode, 401);
   canManageContent = false;
-  assert.equal((await remove(selection, { ...headers, ...mutationHeaders })).statusCode, 403);
+  assert.equal(
+    (await remove(selection, { ...headers, ...mutationHeaders })).statusCode,
+    403,
+  );
   canManageContent = true;
   const authorizedHeaders = { ...headers, ...mutationHeaders };
+  const exportRows = (payload, requestHeaders = authorizedHeaders) =>
+    app.inject({
+      url: `${adminUrl}/export`,
+      method: "POST",
+      headers: requestHeaders,
+      payload,
+    });
+  assert.equal(
+    (await exportRows({ ids: [saved.id] }, mutationHeaders)).statusCode,
+    401,
+  );
+  canManageContent = false;
+  assert.equal((await exportRows({ ids: [saved.id] })).statusCode, 403);
+  canManageContent = true;
+  assert.equal((await exportRows({ ids: [] })).statusCode, 400);
+  assert.equal((await exportRows({ ids: [missingId] })).statusCode, 409);
+  const exported = await exportRows({ ids: [saved.id, saved.id] });
+  assert.equal(exported.statusCode, 200);
+  const [fullRow] = exported.json().data.items;
+  assert.equal(fullRow.citizenId, "001234567890");
+  assert.equal(fullRow.details.birthDate, "01/01/2001");
+  assert.equal(fullRow.details.university, "Đại học Văn Lang");
+  assert.equal(fullRow.details.note, "Ghi chú");
+  assert.equal(fullRow.attachments[0].filename, "van-bang.pdf");
+  assert.equal(fullRow.attachments[0].bytes, undefined);
   assert.equal((await remove({ ids: [] }, authorizedHeaders)).statusCode, 400);
-  assert.equal((await remove({ ids: ["invalid"] }, authorizedHeaders)).statusCode, 400);
+  assert.equal(
+    (await remove({ ids: ["invalid"] }, authorizedHeaders)).statusCode,
+    400,
+  );
   assert.equal(deleted, false);
-  assert.equal((await remove(selection, authorizedHeaders)).json().data.count, 1);
-  assert.equal((await remove(selection, authorizedHeaders)).json().data.count, 0);
+  assert.equal(
+    (await remove(selection, authorizedHeaders)).json().data.count,
+    1,
+  );
+  assert.equal(
+    (await remove(selection, authorizedHeaders)).json().data.count,
+    0,
+  );
 });

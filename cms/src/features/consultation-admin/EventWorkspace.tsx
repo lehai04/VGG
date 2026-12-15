@@ -13,6 +13,10 @@ import {
 import { adminApi, displayDate, statuses, type Status } from "./api";
 import { createXlsx } from "@/lib/create-xlsx";
 import {
+  collectRegistrationPages,
+  infoSessionRegistrationExport,
+} from "./registration-exports";
+import {
   defaultNextMove,
   type NextMoveConfig,
 } from "../../../../backend/src/modules/events/next-move-schedule";
@@ -196,46 +200,29 @@ export function EventWorkspace() {
     setExporting(true);
     setError("");
     try {
-      const rows: Entry[] = [];
       const params = new URLSearchParams(query);
       params.set("limit", "100");
-      for (let page = 1; ; page++) {
+      params.set("export", "1");
+      const rows = await collectRegistrationPages(async (page) => {
         params.set("page", String(page));
-        const result = await adminApi<Listing>(`${resource}?${params}`);
-        rows.push(...result.items);
-        if (page >= result.totalPages) break;
-      }
+        return adminApi<Omit<Listing, "items"> & { items: Detail[] }>(
+          `${resource}?${params}`,
+        );
+      });
+      const sheet = infoSessionRegistrationExport(rows, event);
       const workbook = createXlsx(
         [
           {
-            values: [
-              "Họ tên",
-              "Email",
-              "Điện thoại",
-              "Ngành",
-              "Buổi tham dự",
-              "Trạng thái",
-              "Ngày đăng ký",
-            ],
+            values: sheet.headers,
             style: 2,
           },
-          ...rows.map((row) => ({
-            values: [
-              row.fullName,
-              row.email,
-              row.phone,
-              programmeName(row.programme),
-              sessionNames(row.sessionIds),
-              statuses[row.status],
-              displayDate(row.createdAt),
-            ],
-          })),
+          ...sheet.rows.map((values) => ({ values, style: 3 })),
         ],
         {
           name: "Sự kiện",
           frozenRows: 1,
           mergeTitle: false,
-          widths: [30, 36, 20, 40, 40, 24, 24],
+          widths: sheet.widths,
         },
       );
       const url = URL.createObjectURL(workbook);

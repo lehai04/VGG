@@ -156,7 +156,13 @@ export function NextMoveForm({ initialNow, event }: { initialNow: number; event:
                     {session.startsAt.slice(0, 10).split("-").reverse().join("/")} · {session.time}
                   </time>
                   <h3>{english ? session.enTitle : session.title}</h3>
-                  <p>{english ? session.enSummary : session.summary}</p>
+                  <ul className={own.programmeList}>
+                    {(english ? session.enSummary : session.summary)
+                      .split(/[,;\n]+/)
+                      .map((name) => name.trim().replace(/\.$/, ""))
+                      .filter(Boolean)
+                      .map((name, index) => <li key={`${index}-${name}`}>{name}</li>)}
+                  </ul>
                 </article>
               ))}
             </section>

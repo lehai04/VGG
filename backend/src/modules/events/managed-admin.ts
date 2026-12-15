@@ -50,8 +50,11 @@ export async function managedEventAdminRoutes(app: FastifyInstance) {
   );
   app.get("/api/admin/events/:id/registrations", async (request, reply) => {
     const { id } = params.parse(request.params);
-    const { page } = z
-      .object({ page: z.coerce.number().int().min(1).max(100000).default(1) })
+    const { page, limit } = z
+      .object({
+        page: z.coerce.number().int().min(1).max(100000).default(1),
+        limit: z.coerce.number().int().min(1).max(100).default(20),
+      })
       .parse(request.query);
     const event = await prisma.managedEvent.findUnique({ where: { id } });
     if (!event) return fail(reply, 404, "Không tìm thấy sự kiện.", "NOT_FOUND");
@@ -59,8 +62,8 @@ export async function managedEventAdminRoutes(app: FastifyInstance) {
       prisma.managedEventSubmission.findMany({
         where: { eventId: id },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        skip: (page - 1) * 20,
-        take: 20,
+        skip: (page - 1) * limit,
+        take: limit,
         select: {
           id: true,
           answers: true,
@@ -76,7 +79,7 @@ export async function managedEventAdminRoutes(app: FastifyInstance) {
       items,
       total,
       page,
-      totalPages: Math.ceil(total / 20),
+      totalPages: Math.ceil(total / limit),
     });
   });
   app.patch("/api/admin/events/:id/status", async (request, reply) => {

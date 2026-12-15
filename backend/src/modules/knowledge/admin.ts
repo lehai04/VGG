@@ -12,10 +12,45 @@ const exportDetails = z.object({
 });
 
 export async function knowledgeAdminRoutes(app: FastifyInstance) {
+  app.post(`${prefix}/export`, async (request, reply) => {
+    const { ids } = z
+      .strictObject({ ids: z.array(z.uuid()).min(1).max(100) })
+      .parse(request.body);
+    const uniqueIds = [...new Set(ids)];
+    const items = await prisma.knowledgeRegistration.findMany({
+      where: { id: { in: uniqueIds } },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: {
+        id: true,
+        citizenId: true,
+        fullName: true,
+        email: true,
+        phone: true,
+        graduateMajor: true,
+        masterProgramme: true,
+        createdAt: true,
+        details: true,
+        attachments: { select: { id: true, field: true, filename: true } },
+      },
+    });
+    if (items.length !== uniqueIds.length)
+      return fail(
+        reply,
+        409,
+        "Danh sách hồ sơ đã thay đổi. Tải lại và xuất lại để không thiếu thông tin.",
+        "EXPORT_CHANGED",
+      );
+    return ok(reply, { items });
+  });
   app.delete(prefix, async (request, reply) => {
     const parsed = deleteInput.safeParse(request.body);
     if (!parsed.success)
-      return fail(reply, 400, "Danh sách hồ sơ cần xóa không hợp lệ.", "VALIDATION_ERROR");
+      return fail(
+        reply,
+        400,
+        "Danh sách hồ sơ cần xóa không hợp lệ.",
+        "VALIDATION_ERROR",
+      );
     const ids = [...new Set(parsed.data.ids)];
     const { count } = await prisma.knowledgeRegistration.deleteMany({
       where: { id: { in: ids } },
