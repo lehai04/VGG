@@ -220,6 +220,38 @@ model CmsRevision {
   @@map("cms_revisions")
 }
 
+model EnglishRegistration {
+  id          String   @id @default(uuid())
+  requestId   String   @unique @map("request_id") @db.Uuid
+  payloadHash String   @map("payload_hash") @db.VarChar(64)
+  fullName    String   @map("full_name")
+  citizenId   String   @map("citizen_id")
+  phone       String
+  email       String
+  kind        String   @db.VarChar(10)
+  amount      Int
+  reference   String
+  details     Json
+  createdAt   DateTime @default(now()) @map("created_at")
+  attachments EnglishAttachment[]
+
+  @@index([createdAt])
+  @@map("english_registrations")
+}
+
+model EnglishAttachment {
+  id             String @id @default(uuid())
+  registrationId String @map("registration_id")
+  registration   EnglishRegistration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  field          String
+  filename       String
+  mediaType      String @map("media_type")
+  bytes          Bytes
+
+  @@unique([registrationId, field])
+  @@map("english_attachments")
+}
+
 model KnowledgeRegistration {
   id              String                @id @default(uuid())
   citizenId       String                @unique @map("citizen_id")

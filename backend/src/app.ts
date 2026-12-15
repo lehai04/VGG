@@ -1,4 +1,5 @@
 import { knowledgePublicRoutes } from "./modules/knowledge/public.js";
+import { englishPublicRoutes } from "./modules/english/public.js";
 import { eventPublicRoutes } from "./modules/events/public.js";
 import { managedEventPublicRoutes } from "./modules/events/managed-public.js";
 import { publicRoutes } from "./modules/public/public.routes.js";
@@ -39,6 +40,7 @@ export async function buildApp() {
   app.setErrorHandler((error: FastifyError, request, reply) => { if (error instanceof ZodError) return reply.code(400).send({ success: false, message: 'Dữ liệu gửi lên không hợp lệ.', code: 'VALIDATION_ERROR' }); request.log.error(error); const status = error.statusCode && error.statusCode >= 400 ? error.statusCode : 500; reply.code(status).send({ success: false, message: status < 500 ? error.message : "Hệ thống đang bận.", code: "INTERNAL_ERROR" }); });
   await app.register(publicRoutes);
   await app.register(knowledgePublicRoutes);
+  await app.register(englishPublicRoutes);
   await app.register(eventPublicRoutes);
   await app.register(managedEventPublicRoutes);
   await app.register(consultationAdminRoutes);
