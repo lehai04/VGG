@@ -189,7 +189,8 @@ export function infoSessionRegistrationExport(
   entries: InfoSessionExportEntry[],
   event: NextMoveConfig,
 ): ExportSheet {
-  const programmes = event.sessions.flatMap((session) => session.programs);
+  const sessions = [...event.sessions, ...(event.archivedSessions ?? [])];
+  const programmes = sessions.flatMap((session) => session.programs);
   const headers = [
     "Mã đăng ký",
     "Họ và tên",
@@ -230,7 +231,7 @@ export function infoSessionRegistrationExport(
       entry.programme,
       entry.sessionIds
         .map((id) => {
-          const session = event.sessions.find((s) => s.id === id);
+          const session = sessions.find((s) => s.id === id);
           return session
             ? `${dateOnly(session.startsAt.slice(0, 10))} ${session.time} · ${session.title}`
             : id;

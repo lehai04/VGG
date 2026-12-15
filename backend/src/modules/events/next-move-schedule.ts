@@ -1,6 +1,9 @@
 import event from "./next-move.json" with { type: "json" };
 
+import { completedNextMoveSession } from "./next-move-history.js";
+
 export const defaultNextMove = {
+  archivedSessions: [completedNextMoveSession],
   isOpen: true,
   visibility: "PUBLIC" as "PUBLIC" | "PRIVATE",
   ...event,

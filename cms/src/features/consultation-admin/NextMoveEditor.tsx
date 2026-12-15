@@ -6,6 +6,9 @@ import { useUnsavedChanges } from "@/components/cms-next/useUnsavedChanges";
 import { adminApi } from "./api";
 import styles from "./next-move-editor.module.css";
 
+type EditableSession = NextMoveConfig["sessions"][number] & {
+  archived: boolean;
+};
 type Configuration = { item: NextMoveConfig; revision: string | null };
 const resource = "event-registrations/configuration";
 const localDateTime = (value: string) =>
@@ -44,16 +47,29 @@ export function NextMoveEditor({ onBack }: { onBack: () => void }) {
     setNotice("");
     setError("");
   }
+  const editableSessions: EditableSession[] = data
+    ? [
+        ...data.item.sessions.map((s) => ({ ...s, archived: false })),
+        ...data.item.archivedSessions.map((s) => ({ ...s, archived: true })),
+      ]
+    : [];
+  function updateSessions(sessions: EditableSession[]) {
+    const clean = ({ archived, ...session }: EditableSession) => {
+      void archived;
+      return session;
+    };
+    update({
+      sessions: sessions.filter((s) => !s.archived).map(clean),
+      archivedSessions: sessions.filter((s) => s.archived).map(clean),
+    });
+  }
   function session(
     index: number,
     patch: Partial<NextMoveConfig["sessions"][number]>,
   ) {
-    if (data)
-      update({
-        sessions: data.item.sessions.map((s, i) =>
-          i === index ? { ...s, ...patch } : s,
-        ),
-      });
+    updateSessions(
+      editableSessions.map((s, i) => (i === index ? { ...s, ...patch } : s)),
+    );
   }
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -62,11 +78,11 @@ export function NextMoveEditor({ onBack }: { onBack: () => void }) {
       setError("Thêm ít nhất một buổi tổ chức trước khi lưu Info Session.");
       return;
     }
-    const emptySession = data.item.sessions.findIndex(
-      (s) => !s.programs.length,
+    const emptySession = editableSessions.findIndex(
+      (s) => !s.archived && !s.programs.length,
     );
     if (emptySession >= 0) {
-      const session = data.item.sessions[emptySession];
+      const session = editableSessions[emptySession];
       setError(
         `Buổi ${emptySession + 1} (${session.title}) chưa có ngành. Hãy thêm ngành, chuyển ngành từ buổi khác sang hoặc bỏ buổi này trước khi lưu.`,
       );
@@ -284,13 +300,20 @@ export function NextMoveEditor({ onBack }: { onBack: () => void }) {
             danh sách bên cạnh. Các đăng ký đã có vẫn được giữ khi bạn bỏ buổi
             hoặc ngành.
           </p>
-          {event.sessions.map((s, index) => (
+          {editableSessions.map((s, index) => (
             <details className={styles.session} key={s.id} open>
               <summary>
                 Buổi {index + 1} ·{" "}
                 {s.startsAt.slice(0, 10).split("-").reverse().join("/")} ·{" "}
                 {english ? s.enTitle : s.title}
+                {s.archived ? " · Buổi đã diễn ra" : ""}
               </summary>
+              {s.archived ? (
+                <p>
+                  Buổi này hiển thị trong lịch tư vấn và không nhận đăng ký mới.
+                  Bạn có thể chỉnh sửa ngày giờ, nội dung và ngành bên dưới.
+                </p>
+              ) : null}
               <div className={styles.grid}>
                 <label>
                   Bắt đầu · giờ Việt Nam
@@ -370,7 +393,7 @@ export function NextMoveEditor({ onBack }: { onBack: () => void }) {
                 </label>
               </div>
               <h3>Ngành của buổi này {english ? "· English" : ""}</h3>
-              {!s.programs.length ? (
+              {!s.archived && !s.programs.length ? (
                 <p className={styles.emptyProgrammes} role="status">
                   Buổi này chưa có ngành. Bấm “Thêm ngành”, chuyển ngành từ buổi
                   khác sang hoặc bỏ buổi nếu không sử dụng.
@@ -414,8 +437,8 @@ export function NextMoveEditor({ onBack }: { onBack: () => void }) {
                       const translated = s.enPrograms.find(
                         ([key]) => key === id,
                       );
-                      update({
-                        sessions: event.sessions.map((entry, i) =>
+                      updateSessions(
+                        editableSessions.map((entry, i) =>
                           i === index
                             ? {
                                 ...entry,
@@ -436,19 +459,29 @@ export function NextMoveEditor({ onBack }: { onBack: () => void }) {
                                 }
                               : entry,
                         ),
-                      });
+                      );
                     }}
                   >
-                    {event.sessions.map((entry, i) => (
-                      <option key={entry.id} value={i}>
-                        Buổi {i + 1} ·{" "}
-                        {entry.startsAt
-                          .slice(5, 10)
-                          .split("-")
-                          .reverse()
-                          .join("/")}
-                      </option>
-                    ))}
+                    {editableSessions.map(
+                      (entry, i) =>
+                        entry.archived === s.archived && (
+                          <option
+                            key={entry.id}
+                            value={i}
+                            disabled={
+                              i !== index &&
+                              entry.programs.some(([key]) => key === id)
+                            }
+                          >
+                            Buổi {i + 1} ·{" "}
+                            {entry.startsAt
+                              .slice(5, 10)
+                              .split("-")
+                              .reverse()
+                              .join("/")}
+                          </option>
+                        ),
+                    )}
                   </select>
                   <button
                     type="button"
@@ -484,12 +517,12 @@ export function NextMoveEditor({ onBack }: { onBack: () => void }) {
                   onClick={() => {
                     if (
                       window.confirm(
-                        "Bỏ buổi này khỏi form đăng ký mới? Các đăng ký đã có vẫn được giữ.",
+                        "Bỏ buổi này khỏi lịch tư vấn và form đăng ký mới? Các đăng ký đã có vẫn được giữ.",
                       )
                     )
-                      update({
-                        sessions: event.sessions.filter((_, i) => i !== index),
-                      });
+                      updateSessions(
+                        editableSessions.filter((_, i) => i !== index),
+                      );
                   }}
                 >
                   <Trash2 size={16} /> Bỏ buổi

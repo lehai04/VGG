@@ -76,7 +76,14 @@ export function EventWorkspace() {
       });
     return () => controller.abort();
   }, [editing]);
-  const programmes = event.sessions.flatMap((s) => s.programs);
+  const allSessions = [...event.sessions, ...(event.archivedSessions ?? [])];
+  const programmes = [
+    ...new Map(
+      allSessions
+        .flatMap((s) => s.programs)
+        .map(([id, name]) => [id, [id, name]]),
+    ).values(),
+  ];
   const programmeName = (id: string) =>
     [
       ...programmes,
@@ -87,7 +94,7 @@ export function EventWorkspace() {
     ids
       .map((id) => {
         const value =
-          event.sessions.find((s) => s.id === id)?.startsAt.slice(0, 10) ??
+          allSessions.find((s) => s.id === id)?.startsAt.slice(0, 10) ??
           (/^\d{4}-\d{2}-\d{2}$/.test(id) ? id : "");
         return value ? value.split("-").reverse().join("/") : id;
       })

@@ -50,6 +50,111 @@ function mockMethod(t, delegate, key, replacement) {
 }
 const url = "/api/public/event-registrations";
 const admin = "/api/admin/event-registrations";
+
+test("completed December 13 session migrates into CMS, remains editable and stays closed to registration", async (t) => {
+  let row;
+  mockMethod(t, prisma.siteContent, "findUnique", async () => row ?? null);
+  mockMethod(t, prisma.siteContent, "create", async ({ data }) => {
+    row = { ...data, updatedAt: new Date() };
+    return row;
+  });
+  mockMethod(t, prisma.siteContent, "updateMany", async ({ data }) => {
+    row = { ...row, ...data, updatedAt: new Date(row.updatedAt.getTime() + 1) };
+    return { count: 1 };
+  });
+  mockMethod(t, prisma.consultationSession, "findUnique", async () => ({
+    expiresAt: new Date(Date.now() + 60000),
+    staff: { disabled: false, canManageContent: true },
+  }));
+  mockMethod(t, prisma.eventRegistration, "findUnique", async () => null);
+  const app = await buildApp();
+  t.after(() => app.close());
+  const headers = {
+    cookie: `vgg_consultation_session=${"a".repeat(64)}`,
+    origin: process.env.CMS_APP_URL,
+    "x-vgg-admin": "1",
+  };
+  const endpoint = `${admin}/configuration`;
+  const configuration = (await app.inject({ url: endpoint, headers })).json()
+    .data;
+  assert.equal(configuration.item.archivedSessions[0].id, "2026-12-13");
+  assert.equal(configuration.item.archivedSessions[0].programs.length, 5);
+  // Configurations saved before the new field receive the completed session.
+  const oldValue = structuredClone(configuration.item);
+  delete oldValue.archivedSessions;
+  row = { value: oldValue, updatedAt: new Date() };
+  const legacy = (await app.inject({ url: endpoint, headers })).json().data;
+  assert.equal(legacy.item.archivedSessions[0].id, "2026-12-13");
+  const completed = legacy.item.archivedSessions[0];
+  completed.title = "Buổi 13 đã sửa trong CMS";
+  completed.enTitle = "Edited completed session";
+  completed.summary = "Kế toán, Luật Kinh tế";
+  completed.enSummary = "Accounting, Economic Law";
+  completed.startsAt = "2026-12-13T14:00:00+07:00";
+  completed.endsAt = "2026-12-13T16:00:00+07:00";
+  completed.programs[0][1] = "Quản trị kinh doanh đã sửa";
+  const saved = await app.inject({
+    url: endpoint,
+    method: "PUT",
+    headers,
+    payload: legacy,
+  });
+  assert.equal(saved.statusCode, 200, saved.body);
+  const published = (
+    await app.inject("/api/public/events/next-move/configuration")
+  ).json().data;
+  assert.equal(published.item.archivedSessions[0].title, completed.title);
+  assert.equal(published.item.archivedSessions[0].enTitle, completed.enTitle);
+  assert.equal(published.item.archivedSessions[0].time, "14:00–16:00");
+  assert.equal(
+    published.item.archivedSessions[0].programs[0][1],
+    "Quản trị kinh doanh đã sửa",
+  );
+  assert.equal(
+    (
+      await app.inject({
+        url,
+        method: "POST",
+        payload: { ...input(), sessionIds: [completed.id] },
+      })
+    ).statusCode,
+    422,
+  );
+  const invalid = structuredClone(published);
+  invalid.item.archivedSessions[0].endsAt =
+    invalid.item.archivedSessions[0].startsAt;
+  assert.equal(
+    (
+      await app.inject({
+        url: endpoint,
+        method: "PUT",
+        headers,
+        payload: invalid,
+      })
+    ).statusCode,
+    400,
+  );
+  const removed = {
+    ...published,
+    item: { ...published.item, archivedSessions: [] },
+  };
+  assert.equal(
+    (
+      await app.inject({
+        url: endpoint,
+        method: "PUT",
+        headers,
+        payload: removed,
+      })
+    ).statusCode,
+    200,
+  );
+  assert.deepEqual(
+    (await app.inject("/api/public/events/next-move/configuration")).json().data
+      .item.archivedSessions,
+    [],
+  );
+});
 const input = () => ({
   requestId: randomUUID(),
   eventId: "the-next-move-2026-12",
