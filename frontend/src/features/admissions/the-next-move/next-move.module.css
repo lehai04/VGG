@@ -80,6 +80,16 @@
   font-size: 14px;
   font-weight: 700;
 }
+.completed {
+  display: inline-block;
+  margin: 6px 0 0 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: var(--form-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
 .page .programmeList {
   display: grid;
   gap: 8px;

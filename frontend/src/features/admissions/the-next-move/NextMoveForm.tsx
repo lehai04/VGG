@@ -14,11 +14,13 @@ import {
 } from "../../../../../backend/src/modules/events/next-move-schedule";
 import styles from "../KnowledgeRegistration.module.css";
 import own from "./next-move.module.css";
+import { nextMoveDisplaySchedule } from "./schedule-history";
 
 const consentText =
   "Tôi đồng ý để Viện Sau đại học Văn Lang sử dụng thông tin tôi cung cấp để tiếp nhận đăng ký, gửi thông tin tham dự và tư vấn về kỳ tuyển sinh này.";
 
 export function NextMoveForm({ initialNow, event }: { initialNow: number; event: NextMoveConfig }) {
+  const displaySchedule = nextMoveDisplaySchedule(event);
   const programmes = event.sessions.flatMap((session) => session.programs);
   const sessionOpen = (id: string, now: number) => isNextMoveSessionOpen(id, now, event);
   const { locale } = useLocale();
@@ -142,19 +144,20 @@ export function NextMoveForm({ initialNow, event }: { initialNow: number; event:
         </section>
         <div className={own.facts}>
           <span>
-            <strong>{nextMoveDatesLabel(english, event)}</strong>
+            <strong>{nextMoveDatesLabel(english, displaySchedule)}</strong>
           </span>
-          <span>{nextMoveScheduleLabel(english, event)}</span>
+          <span>{nextMoveScheduleLabel(english, displaySchedule)}</span>
         </div>
         <div className={own.layout}>
           <aside className={own.sidebar} aria-label="Lịch tư vấn và hỗ trợ">
             <section className={styles.support} data-motion="off">
               <h2>{english ? "Counselling schedule" : "Lịch tư vấn"}</h2>
-              {event.sessions.map((session) => (
+              {displaySchedule.sessions.map((session) => (
                 <article key={session.id} className={own.session}>
                   <time dateTime={session.startsAt}>
                     {session.startsAt.slice(0, 10).split("-").reverse().join("/")} · {session.time}
                   </time>
+                  {now > Date.parse(session.endsAt) ? <span className={own.completed}>{english ? "Completed" : "Đã diễn ra"}</span> : null}
                   <h3>{english ? session.enTitle : session.title}</h3>
                   <ul className={own.programmeList}>
                     {(english ? session.enSummary : session.summary)
