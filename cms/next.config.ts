@@ -3,7 +3,13 @@ import { join } from "node:path";
 const config: NextConfig = {
   basePath: process.env.NEXT_PUBLIC_CMS_BASE_PATH || "",
   poweredByHeader: false,
-  turbopack: { root: join(process.cwd(), "..") },
+  turbopack: {
+    root: join(process.cwd(), ".."),
+    // Resolve the shared TypeScript source while Node uses its emitted .js file.
+    resolveAlias: {
+      "./next-move-history.js": "../backend/src/modules/events/next-move-history.ts",
+    },
+  },
   async headers() {
     return [
       {

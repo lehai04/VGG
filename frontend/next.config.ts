@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     // Dùng root monorepo để Turbopack resolve workspace package và node_modules hoisted.
     root: join(process.cwd(), ".."),
+    // Shared backend sources keep .js specifiers for emitted Node ESM.
+    resolveAlias: {
+      "./next-move-history.js": "../backend/src/modules/events/next-move-history.ts",
+    },
   },
   images: {
     qualities: [75, 95],
