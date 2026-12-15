@@ -1,0 +1,37 @@
+.selection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.selection input {
+  width: 18px;
+  height: 18px;
+  accent-color: #ab1531;
+}
+.previews {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.previews figure {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #dce3ee;
+  border-radius: 10px;
+  background: #f8faff;
+}
+.previews img {
+  display: block;
+  width: 210px;
+  max-width: 100%;
+  height: 180px;
+  object-fit: contain;
+}
+.previews figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #52617a;
+}

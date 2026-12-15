@@ -116,19 +116,22 @@ test("English API requires valid identity and both files, calculates fees server
     records.set(data.requestId, item);
     return { id: item.id };
   };
-  prisma.englishRegistration.findMany = async () =>
-    [...records.values()].map(({ attachments, ...item }) => ({
-      ...item,
-      attachments: attachments.create.map(({ bytes, ...file }) => ({
-        ...file,
-        id: randomUUID(),
-      })),
-    }));
+  prisma.englishRegistration.findMany = async ({ where } = {}) =>
+    [...records.values()]
+      .filter((item) => !where || where.id.in.includes(item.id))
+      .map(({ attachments, ...item }) => ({
+        ...item,
+        attachments: attachments.create.map(({ bytes, ...file }) => ({
+          ...file,
+          id: randomUUID(),
+        })),
+      }));
   prisma.englishRegistration.count = async () => records.size;
+  let fileMediaType = "image/png";
   prisma.englishAttachment.findUnique = async () => ({
     filename: "anh-the.png",
     bytes: portrait,
-    mediaType: "image/png",
+    mediaType: fileMediaType,
   });
   let permission = true;
   prisma.consultationSession.findUnique = async () => ({
@@ -254,7 +257,70 @@ test("English API requires valid identity and both files, calculates fees server
     (await app.inject({ url: fileUrl, headers })).rawPayload,
     portrait,
   );
+  const preview = await app.inject({ url: `${fileUrl}?preview=1`, headers });
+  assert.equal(preview.statusCode, 200);
+  assert.match(preview.headers["content-type"], /^image\/png/);
+  assert.equal(preview.headers["x-image-width"], "30");
+  assert.equal(preview.headers["x-image-height"], "40");
+  assert.equal(
+    preview.headers["content-disposition"],
+    "inline; filename=preview.png",
+  );
+  assert.equal((await sharp(preview.rawPayload).metadata()).height, 40);
+  assert.equal(
+    (await app.inject({ url: `${fileUrl}?preview=1` })).statusCode,
+    401,
+  );
+  fileMediaType = "application/pdf";
+  assert.equal(
+    (await app.inject({ url: `${fileUrl}?preview=1`, headers })).statusCode,
+    415,
+  );
+  fileMediaType = "image/png";
+  const exportRequest = {
+    url: `${admin}/export`,
+    method: "POST",
+    headers: {
+      ...headers,
+      origin: new URL(process.env.CMS_APP_URL).origin,
+      "x-vgg-admin": "1",
+    },
+    payload: { ids: [saved.id] },
+  };
+  const exported = await app.inject(exportRequest);
+  assert.equal(exported.statusCode, 200);
+  const exportedItem = exported.json().data.items[0];
+  assert.equal(exportedItem.citizenId, values.citizenId);
+  assert.equal(exportedItem.details.birthDate, values.birthDate);
+  assert.equal(exportedItem.attachments[0].mediaType.length > 0, true);
+  assert.equal(exportedItem.attachments[0].bytes, undefined);
+  assert.equal(
+    (await app.inject({ ...exportRequest, payload: { ids: [randomUUID()] } }))
+      .statusCode,
+    409,
+  );
+  assert.equal(
+    (await app.inject({ ...exportRequest, payload: { ids: [] } })).statusCode,
+    400,
+  );
+  assert.equal(
+    (
+      await app.inject({
+        ...exportRequest,
+        headers: {
+          origin: new URL(process.env.CMS_APP_URL).origin,
+          "x-vgg-admin": "1",
+        },
+      })
+    ).statusCode,
+    401,
+  );
   permission = false;
   assert.equal((await app.inject({ url: admin, headers })).statusCode, 403);
   assert.equal((await app.inject({ url: fileUrl, headers })).statusCode, 403);
+  assert.equal((await app.inject({ ...exportRequest })).statusCode, 403);
+  assert.equal(
+    (await app.inject({ url: `${fileUrl}?preview=1`, headers })).statusCode,
+    403,
+  );
 });

@@ -29,7 +29,273 @@ const {
   },
 });
 const { createXlsx } = load("../../cms/src/lib/create-xlsx.ts");
+const { englishRegistrationExport, collectEnglishExportEntries, loadEnglishExportImages } = load(
+  "../../cms/src/features/consultation-admin/english-registration-export.ts",
+  {
+    "./api": { displayDate: (value) => new Date(value).toISOString() },
+    "./registration-exports": { collectRegistrationPages },
+  },
+);
 const createdAt = "2026-12-14T00:00:00.000Z";
+
+const englishEntry = {
+  id: "entry1",
+  fullName: "Nguyễn Văn An",
+  citizenId: "079200003567",
+  phone: "0909828000",
+  email: "an@example.test",
+  kind: "both",
+  amount: 2_000_000,
+  reference: "SDH-AVDV-NGUYENVANAN-079200003567",
+  createdAt,
+  details: {
+    birthDate: "13/02/2000",
+    birthplace: "TP. Hồ Chí Minh",
+    gender: "Nam",
+    documentType: "cccd",
+    identityIssuedDate: "13/02/2023",
+    identityIssuedAt: "Cục QLHCVTTXH",
+    paymentStatus: "PENDING_REVIEW",
+    consentAt: createdAt,
+  },
+  attachments: [
+    { id: "portrait1", field: "portrait", filename: "ảnh-thẻ.png", mediaType: "image/png" },
+    { id: "proof1", field: "paymentProof", filename: "bien-lai.pdf", mediaType: "application/pdf" },
+  ],
+};
+const png = Uint8Array.from(
+  Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a4f8AAAAASUVORK5CYII=",
+    "base64",
+  ),
+);
+
+test("English export contains every registration field, consent, filenames, secure file URLs and PDF label", () => {
+  const entry = { ...englishEntry, details: { ...englishEntry.details, newField: "extra value" } };
+  const sheet = englishRegistrationExport(
+    [entry],
+    (id) => `https://cms.example/api/admin/english-registrations/file/${id}`,
+  );
+  const row = sheet.rows[0];
+  assert.equal(row.length, sheet.headers.length);
+  for (const value of [
+    entry.id,
+    entry.fullName,
+    entry.citizenId,
+    entry.phone,
+    entry.email,
+    "Ôn và thi",
+    entry.amount,
+    entry.reference,
+    "Chờ đối soát",
+    "ảnh-thẻ.png",
+    "bien-lai.pdf",
+    "Tệp PDF – mở liên kết bản gốc",
+    "extra value",
+  ])
+    assert.ok(row.includes(value), String(value));
+  for (const key of ["birthDate", "birthplace", "gender", "identityIssuedDate", "identityIssuedAt"])
+    assert.ok(row.includes(entry.details[key]), key);
+  assert.equal(row[sheet.headers.indexOf("Thời điểm xác nhận")], createdAt);
+  assert.equal(row[sheet.vndColumn], entry.amount);
+  assert.equal(sheet.hyperlinkColumns.length, 2);
+  assert.match(row[sheet.hyperlinkColumns[0]], /\/portrait1$/);
+  assert.match(row[sheet.hyperlinkColumns[1]], /\/proof1$/);
+});
+
+test("English export collects all pages and selected snapshots, rejecting missing or duplicate entries", async () => {
+  const entries = Array.from({ length: 205 }, (_, i) => ({ ...englishEntry, id: `r${i}` }));
+  const batches = [];
+  const actual = await collectEnglishExportEntries(
+    undefined,
+    async (page) => ({
+      items: entries.slice((page - 1) * 100, page * 100),
+      total: entries.length,
+      totalPages: 3,
+    }),
+    async (ids) => {
+      batches.push(ids.length);
+      return { items: entries.filter((item) => ids.includes(item.id)).reverse() };
+    },
+  );
+  assert.deepEqual(
+    actual.map((entry) => entry.id),
+    entries.map((entry) => entry.id),
+  );
+  assert.deepEqual(batches, [100, 100, 5]);
+  const unusedPage = async () => {
+    throw new Error("must not load all pages for a selection");
+  };
+  const selected = await collectEnglishExportEntries(["r2", "r1"], unusedPage, async () => ({
+    items: [entries[1], entries[2]],
+  }));
+  assert.deepEqual(
+    selected.map((entry) => entry.id),
+    ["r2", "r1"],
+  );
+  await assert.rejects(
+    collectEnglishExportEntries(["r1", "r2"], unusedPage, async () => ({ items: [entries[1]] })),
+    /Chưa tải đủ/,
+  );
+  await assert.rejects(
+    collectEnglishExportEntries(["r1", "r1"], unusedPage, async () => ({ items: [] })),
+    /bị trùng/,
+  );
+  await assert.rejects(
+    collectEnglishExportEntries(["r1"], unusedPage, async () => ({ items: [entries[2]] })),
+    /đã thay đổi/,
+  );
+});
+
+test("English image export embeds authenticated PNG previews and fails on broken or unauthorized files", async () => {
+  const progress = [],
+    requests = [];
+  const response = () =>
+    new Response(png, {
+      headers: { "content-type": "image/png", "x-image-width": "1", "x-image-height": "1" },
+    });
+  const images = await loadEnglishExportImages(
+    [englishEntry],
+    (id) => `/api/admin/english-registrations/file/${id}`,
+    (done, total) => progress.push([done, total]),
+    async (url, options) => {
+      requests.push([url, options.credentials]);
+      return response();
+    },
+  );
+  assert.deepEqual(requests, [
+    ["/api/admin/english-registrations/file/portrait1?preview=1", "same-origin"],
+  ]);
+  assert.deepEqual(progress, [
+    [1, 2],
+    [2, 2],
+  ]);
+  assert.equal(images.length, 1);
+  assert.equal(images[0].row, 1);
+  assert.equal(images[0].column, 19);
+  assert.deepEqual(images[0].data, png);
+  const imageProof = {
+    ...englishEntry,
+    attachments: [
+      englishEntry.attachments[0],
+      { ...englishEntry.attachments[1], mediaType: "image/jpeg" },
+    ],
+  };
+  const both = await loadEnglishExportImages(
+    [imageProof],
+    (id) => id,
+    () => {},
+    async () => response(),
+  );
+  assert.equal(both.length, 2);
+  assert.equal(both[1].column, 22);
+  for (const invalid of [
+    () => new Response("unauthorized", { status: 401 }),
+    () =>
+      new Response("bad", {
+        headers: { "content-type": "image/png", "x-image-width": "1", "x-image-height": "1" },
+      }),
+    () => new Response(png, { headers: { "content-type": "image/png" } }),
+  ])
+    await assert.rejects(
+      loadEnglishExportImages(
+        [englishEntry],
+        (id) => id,
+        () => {},
+        async () => invalid(),
+      ),
+    );
+  await assert.rejects(
+    loadEnglishExportImages(
+      [{ ...englishEntry, attachments: [] }],
+      (id) => id,
+      () => {},
+      async () => response(),
+    ),
+    /thiếu/,
+  );
+});
+
+async function zipEntries(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer()),
+    view = new DataView(bytes.buffer),
+    entries = new Map();
+  for (let offset = 0; view.getUint32(offset, true) === 0x04034b50;) {
+    const length = view.getUint32(offset + 18, true),
+      nameSize = view.getUint16(offset + 26, true),
+      extraSize = view.getUint16(offset + 28, true);
+    const start = offset + 30 + nameSize + extraSize;
+    entries.set(
+      new TextDecoder().decode(bytes.slice(offset + 30, offset + 30 + nameSize)),
+      bytes.slice(start, start + length),
+    );
+    offset = start + length;
+  }
+  return entries;
+}
+
+test("XLSX embeds image bytes with drawing relationships alongside secure hyperlinks", async () => {
+  const files = await zipEntries(
+    createXlsx(
+      [
+        { values: ["CCCD", "Ảnh thẻ", "Minh chứng"] },
+        {
+          values: ["079200003567", "https://cms.example/portrait", "https://cms.example/proof"],
+          height: 150,
+        },
+      ],
+      {
+        widths: [32, 32, 32],
+        frozenRows: 1,
+        mergeTitle: false,
+        hyperlinkColumns: [1, 2],
+        images: [
+          {
+            row: 1,
+            column: 1,
+            data: png,
+            width: 1,
+            height: 1,
+            format: "png",
+            description: "Ảnh của An & Bình",
+          },
+          {
+            row: 1,
+            column: 2,
+            data: Uint8Array.from([255, 216, 255, 0, 255, 217]),
+            width: 100,
+            height: 140,
+            format: "jpeg",
+          },
+        ],
+      },
+    ),
+  );
+  const text = (name) => new TextDecoder().decode(files.get(name));
+  assert.deepEqual(files.get("xl/media/image1.png"), png);
+  assert.deepEqual(files.get("xl/media/image2.jpg"), Uint8Array.from([255, 216, 255, 0, 255, 217]));
+  assert.match(text("xl/worksheets/sheet1.xml"), /<drawing r:id="rId3"\/>/);
+  assert.match(text("xl/worksheets/sheet1.xml"), /ht="150" customHeight="1"/);
+  const rels = text("xl/worksheets/_rels/sheet1.xml.rels");
+  assert.match(rels, /Id="rId1"[^>]+hyperlink/);
+  assert.match(rels, /Id="rId3"[^>]+drawing/);
+  const drawing = text("xl/drawings/drawing1.xml");
+  assert.match(drawing, /<xdr:col>1<\/xdr:col>/);
+  assert.match(drawing, /<xdr:row>1<\/xdr:row>/);
+  assert.match(drawing, /Ảnh của An &amp; Bình/);
+  assert.match(drawing, /<a:blip r:embed="rId2"\/>/);
+  assert.match(text("[Content_Types].xml"), /image\/png/);
+  assert.match(text("[Content_Types].xml"), /image\/jpeg/);
+  assert.match(text("xl/drawings/_rels/drawing1.xml.rels"), /Target="..\/media\/image2.jpg"/);
+  assert.throws(
+    () =>
+      createXlsx([{ values: ["x"] }], {
+        widths: [32],
+        images: [{ row: 4, column: 0, data: png, width: 1, height: 1, format: "png" }],
+      }),
+    /không hợp lệ/,
+  );
+});
 
 test("combined event export preserves different questions and repeated labels", () => {
   const combined = combineRegistrationExports([

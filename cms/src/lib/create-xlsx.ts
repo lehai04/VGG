@@ -13,6 +13,17 @@ const xmlEscape = (value: unknown) =>
         })[character]!,
     );
 
+export type XlsxImage = {
+  /** Zero-based worksheet row and column. Data is embedded in the XLSX ZIP. */
+  row: number;
+  column: number;
+  data: Uint8Array;
+  format: "png" | "jpeg";
+  width: number;
+  height: number;
+  description?: string;
+};
+
 export function createXlsx(
   rows: { values: unknown[]; style?: number; height?: number }[],
   {
@@ -21,9 +32,27 @@ export function createXlsx(
     mergeTitle = true,
     vndColumn = -1,
     hyperlinkColumns = [] as number[],
+    images = [] as XlsxImage[],
     widths = [8, 16, 22, 20, 34, 36, 20, 20, 24, 27, 48],
   } = {},
 ) {
+  for (const image of images) {
+    if (
+      !Number.isInteger(image.row) ||
+      image.row < 0 ||
+      image.row >= rows.length ||
+      !Number.isInteger(image.column) ||
+      image.column < 0 ||
+      image.column >= widths.length ||
+      !["png", "jpeg"].includes(image.format) ||
+      !image.data.length ||
+      !Number.isFinite(image.width) ||
+      !Number.isFinite(image.height) ||
+      image.width <= 0 ||
+      image.height <= 0
+    )
+      throw new Error("Vị trí hoặc dữ liệu ảnh Excel không hợp lệ.");
+  }
   const columnName = (index: number) => {
     let name = "";
     for (let value = index + 1; value; value = Math.floor((value - 1) / 26))
@@ -65,11 +94,16 @@ export function createXlsx(
           .join("")}</row>`,
     )
     .join("");
-  const files = [
+  const drawingRelationshipId = `rId${hyperlinks.length + 1}`;
+  const files: { name: string; content: string | Uint8Array }[] = [
     {
       name: "[Content_Types].xml",
       content:
-        '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+        '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        (images.length
+          ? '<Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>'
+          : "") +
+        "</Types>",
     },
     {
       name: "_rels/.rels",
@@ -87,7 +121,7 @@ export function createXlsx(
     },
     {
       name: "xl/worksheets/sheet1.xml",
-      content: `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:${finalColumn}${rows.length}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="${frozenRows}" topLeftCell="A${frozenRows + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${columns}</cols><sheetData>${sheetRows}</sheetData>${mergedTitle}${hyperlinks.length ? `<hyperlinks>${hyperlinks.map((link, i) => `<hyperlink ref="${link.cell}" r:id="rId${i + 1}"/>`).join("")}</hyperlinks>` : ""}</worksheet>`,
+      content: `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:${finalColumn}${rows.length}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="${frozenRows}" topLeftCell="A${frozenRows + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${columns}</cols><sheetData>${sheetRows}</sheetData>${mergedTitle}${hyperlinks.length ? `<hyperlinks>${hyperlinks.map((link, i) => `<hyperlink ref="${link.cell}" r:id="rId${i + 1}"/>`).join("")}</hyperlinks>` : ""}${images.length ? `<drawing r:id="${drawingRelationshipId}"/>` : ""}</worksheet>`,
     },
     {
       name: "xl/styles.xml",
@@ -95,11 +129,33 @@ export function createXlsx(
         '<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0&quot; VNĐ&quot;"/></numFmts><fonts count="3"><font><sz val="11"/><color theme="1"/><name val="Arial"/></font><font><b/><sz val="14"/><color rgb="FF000000"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FF000000"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF9CC2E5"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
     },
   ];
-  if (hyperlinks.length)
+  if (hyperlinks.length || images.length)
     files.push({
       name: "xl/worksheets/_rels/sheet1.xml.rels",
-      content: `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${hyperlinks.map((link, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xmlEscape(link.url)}" TargetMode="External"/>`).join("")}</Relationships>`,
+      content: `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${hyperlinks.map((link, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xmlEscape(link.url)}" TargetMode="External"/>`).join("")}${images.length ? `<Relationship Id="${drawingRelationshipId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>` : ""}</Relationships>`,
     });
+  if (images.length) {
+    files.push(
+      {
+        name: "xl/drawings/drawing1.xml",
+        content: `<?xml version="1.0" encoding="UTF-8"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${images
+          .map((image, i) => {
+            const width = Math.round(image.width * 9525),
+              height = Math.round(image.height * 9525);
+            return `<xdr:oneCellAnchor><xdr:from><xdr:col>${image.column}</xdr:col><xdr:colOff>76200</xdr:colOff><xdr:row>${image.row}</xdr:row><xdr:rowOff>76200</xdr:rowOff></xdr:from><xdr:ext cx="${width}" cy="${height}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i + 1}" name="Image ${i + 1}" descr="${xmlEscape(image.description ?? "")}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${i + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${width}" cy="${height}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+          })
+          .join("")}</xdr:wsDr>`,
+      },
+      {
+        name: "xl/drawings/_rels/drawing1.xml.rels",
+        content: `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${images.map((image, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${i + 1}.${image.format === "jpeg" ? "jpg" : "png"}"/>`).join("")}</Relationships>`,
+      },
+      ...images.map((image, i) => ({
+        name: `xl/media/image${i + 1}.${image.format === "jpeg" ? "jpg" : "png"}`,
+        content: image.data,
+      })),
+    );
+  }
   const encoder = new TextEncoder();
   const crc32 = (bytes: Uint8Array) => {
     let crc = 0xffffffff;
@@ -115,7 +171,10 @@ export function createXlsx(
   let offset = 0;
   for (const file of files) {
     const name = encoder.encode(file.name);
-    const content = encoder.encode(file.content);
+    const content =
+      typeof file.content === "string"
+        ? encoder.encode(file.content)
+        : file.content;
     const checksum = crc32(content);
     const local = new Uint8Array(30 + name.length);
     const localView = new DataView(local.buffer);
