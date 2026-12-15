@@ -34,6 +34,7 @@ import {
   type EnglishDraft,
 } from "./draft";
 import styles from "./english.module.css";
+import { EnglishRegistrationSuccess } from "./EnglishRegistrationSuccess";
 
 const money = (value: number) => `${value.toLocaleString("vi-VN")}đ`;
 const choices = [
@@ -469,33 +470,24 @@ export function EnglishRegistrationForm() {
   return (
     <main id="main-content" className={styles.page}>
       <div className={styles.container}>
-        <LocalizedLink href="/admissions" className={styles.back}>
-          <ChevronLeft size={18} /> Tuyển sinh
-        </LocalizedLink>
-        <p className={styles.eyebrow}>VIỆN SAU ĐẠI HỌC · VĂN LANG</p>
-        <h1>Đăng ký ôn &amp; thi tiếng Anh đầu vào</h1>
-        <p className={styles.lead}>
-          Hoàn tất 3 bước để đăng ký. Các mục có dấu <Required /> đều bắt buộc.
-        </p>
+        {!success && (
+          <LocalizedLink href="/admissions" className={styles.back}>
+            <ChevronLeft size={18} /> Tuyển sinh
+          </LocalizedLink>
+        )}
+        {!success && (
+          <>
+            <p className={styles.eyebrow}>VIỆN SAU ĐẠI HỌC · VĂN LANG</p>
+            <h1>Đăng ký ôn &amp; thi tiếng Anh đầu vào</h1>
+            <p className={styles.lead}>
+              Hoàn tất 3 bước để đăng ký. Các mục có dấu <Required /> đều bắt buộc.
+            </p>
+          </>
+        )}
         {!draft ? (
           <p role="status">Đang khôi phục bản nháp…</p>
         ) : success ? (
-          <section className={styles.card} aria-labelledby="english-success">
-            <h2 id="english-success" tabIndex={-1}>
-              Đã tiếp nhận hồ sơ đăng ký
-            </h2>
-            <p>
-              Mã hồ sơ: <strong>{success}</strong>
-            </p>
-            <p>Viện sẽ đối soát minh chứng thanh toán và liên hệ theo thông tin bạn đã đăng ký.</p>
-            {storageError && <p role="alert">{storageError}</p>}
-            <LocalizedLink href="/admissions" className={styles.primary}>
-              Về trang tuyển sinh
-            </LocalizedLink>
-            <button type="button" className={styles.textButton} onClick={clearDraft}>
-              Xóa bản nháp / Đăng ký mới
-            </button>
-          </section>
+          <EnglishRegistrationSuccess />
         ) : (
           <>
             <ol className={styles.steps} aria-label="Tiến trình đăng ký">

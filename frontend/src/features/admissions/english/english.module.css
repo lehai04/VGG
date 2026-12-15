@@ -519,7 +519,42 @@
 .cardHeading h2 {
   scroll-margin-top: 130px;
 }
+.successCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 56px 24px;
+  border: 1px solid #e2e6ef;
+  border-top: 4px solid #d72134;
+  border-radius: 20px;
+  text-align: center;
+  background: #fff;
+  box-shadow: 0 16px 48px rgb(31 34 81 / 6%);
+}
+.successIcon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #1f2251;
+  color: #fff;
+  box-shadow: 0 0 0 8px #eef0f8;
+}
+.page:global(#main-content) .successCard h1 {
+  font-size: clamp(25px, 4vw, 34px) !important;
+  line-height: 1.3 !important;
+  margin: 0;
+  outline: none;
+}
 @media (max-width: 650px) {
+  .successCard {
+    margin: 24px auto;
+    padding: 40px 20px;
+  }
   .page {
     padding: 110px 16px 40px;
   }

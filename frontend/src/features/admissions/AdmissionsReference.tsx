@@ -53,11 +53,11 @@ export function AdmissionsReference({
     )
     .replace(
       /(<a href="#hoc-phi-hoc-bong">[^<]*<\/a>)/,
-      `$1<a href="#dang-ky-bo-sung-kien-thuc">${knowledgeSectionTitle(locale)}</a><a href="#dang-ky-tieng-anh">${locale === "en" ? "English preparation / test" : "Đăng ký ôn / thi tiếng Anh"}</a>`,
+      `$1<a href="#dang-ky-bo-sung-kien-thuc">${knowledgeSectionTitle(locale)}</a>`,
     )
     .replace(
       '<section id="ho-so-du-tuyen"',
-      `${knowledgeRegistrationSection(locale)}<section class="section knowledge-section" id="dang-ky-tieng-anh" aria-labelledby="english-registration-heading"><div class="wrap"><header class="knowledge-heading"><div><h2 id="english-registration-heading">${locale === "en" ? "English entrance test registration" : "Đăng ký ôn & thi tiếng Anh đầu vào"}</h2><p>${locale === "en" ? "Register for preparation, the entrance test, or both in three steps. Your draft and files are saved on this device." : "Chọn ôn tập, thi hoặc ôn và thi trong 3 bước. Thông tin và tệp được lưu nháp trên thiết bị để bạn tiếp tục sau."}</p></div><a class="btn primary knowledge-register" href="/${locale}/admissions/tieng-anh-dau-vao">${locale === "en" ? "Register for English preparation / test →" : "Đăng ký ôn / thi tiếng Anh →"}</a></header></div></section><section id="ho-so-du-tuyen"`,
+      `${knowledgeRegistrationSection(locale)}<section id="ho-so-du-tuyen"`,
     )
     .replace(
       '<h3 class="fee-program-name" id="fee-program-name"></h3>',
@@ -87,8 +87,6 @@ export function AdmissionsReference({
     const container = root.current;
     const knowledge = container.querySelector("#dang-ky-bo-sung-kien-thuc");
     if (knowledge) container.querySelector("#hoc-phi-hoc-bong")?.after(knowledge);
-    const english = container.querySelector("#dang-ky-tieng-anh");
-    if (knowledge && english) knowledge.after(english);
     const header = document.querySelector<HTMLElement>(".headerShell");
     const nav = container.querySelector<HTMLElement>(".section-nav-shell");
     const measureNavigation = () => {
@@ -111,7 +109,7 @@ export function AdmissionsReference({
     const cleanupKnowledge = connectKnowledgeLookup(container, locale);
     // The reference engine fills earlier sections during hydration, shifting deep links.
     const knowledgeAnchor = window.location.hash;
-    const anchorFrame = ["#dang-ky-bo-sung-kien-thuc", "#tra-cuu-hoc-phan-bo-sung", "#dang-ky-tieng-anh"].includes(
+    const anchorFrame = ["#dang-ky-bo-sung-kien-thuc", "#tra-cuu-hoc-phan-bo-sung"].includes(
       knowledgeAnchor,
     )
       ? window.requestAnimationFrame(() => {

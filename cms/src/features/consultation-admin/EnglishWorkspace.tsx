@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Download, RefreshCw } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  FileText,
+  RefreshCw,
+  Users,
+} from "lucide-react";
 import { cmsPath } from "@/lib/cms-path";
 import { createXlsx } from "@/lib/create-xlsx";
 import { adminApi, displayDate } from "./api";
@@ -14,8 +22,7 @@ import {
   englishFileLabels,
   type EnglishExportEntry,
 } from "./english-registration-export";
-import styles from "./knowledge-workspace.module.css";
-import englishStyles from "./english-workspace.module.css";
+import styles from "./english-workspace.module.css";
 const filePath = (id: string) =>
   cmsPath(`/api/admin/english-registrations/file/${id}`);
 
@@ -146,16 +153,17 @@ export function EnglishWorkspace() {
     <section className={styles.workspace}>
       <header className={styles.heading}>
         <div>
-          <h1>Đăng ký tiếng Anh đầu vào</h1>
-          <p>Quản lý hồ sơ ôn / thi, ảnh thẻ, minh chứng và xuất Excel đầy đủ.</p>
+          <span className={styles.eyebrow}>QUẢN LÝ ĐĂNG KÝ</span>
+          <h1>Tiếng Anh đầu vào</h1>
+          <p>Theo dõi hồ sơ, ảnh thẻ và minh chứng thanh toán.</p>
         </div>
         <div className={styles.listActions}>
           <button
-            className={styles.export}
+            className={styles.outline}
             disabled={loading || exporting || !selected.size}
             onClick={() => void exportRecords(false)}
           >
-            <Download size={16} /> Xuất Excel đã chọn ({selected.size})
+            <Download size={16} /> Xuất đã chọn ({selected.size})
           </button>
           <button
             className={styles.export}
@@ -181,149 +189,227 @@ export function EnglishWorkspace() {
       ) : (
         !error && (
           <>
-            <p>
-              {total} hồ sơ · Trang {page} /{" "}
-              {Math.max(1, Math.ceil(total / 30))}
-            </p>
-            {!items.length && <p>Chưa có hồ sơ đăng ký.</p>}
-            {items.length > 0 && (
-              <label className={englishStyles.selection}>
-                <input
-                  ref={selectAll}
-                  type="checkbox"
-                  checked={allPageSelected}
-                  disabled={exporting}
-                  onChange={(event) => {
-                    const checked = event.target.checked;
-                    setSelected((old) => {
-                      const next = new Set(old);
-                      for (const item of items) {
-                        if (checked) next.add(item.id);
-                        else next.delete(item.id);
-                      }
-                      return next;
-                    });
-                  }}
-                />{" "}
-                Chọn tất cả hồ sơ trên trang này
-              </label>
-            )}
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className={styles.card}
-                style={{ marginTop: 14 }}
-              >
-                <label className={englishStyles.selection}>
+            <div className={styles.overview}>
+              <div>
+                <span className={styles.statIcon}>
+                  <Users size={20} />
+                </span>
+                <div>
+                  <span>Tổng hồ sơ</span>
+                  <strong>{total}</strong>
+                </div>
+              </div>
+              <div>
+                <span className={styles.statIcon}>
+                  <FileText size={20} />
+                </span>
+                <div>
+                  <span>Đã chọn để xuất</span>
+                  <strong>{selected.size}</strong>
+                </div>
+              </div>
+            </div>
+            <div className={styles.listPanel}>
+              <div className={styles.listHeading}>
+                <h2>
+                  Danh sách hồ sơ <span>{total}</span>
+                </h2>
+                <span>
+                  Trang {page} / {Math.max(1, Math.ceil(total / 30))}
+                </span>
+              </div>
+              {!items.length && (
+                <div className={styles.empty}>
+                  <FileText size={32} />
+                  <p>Chưa có hồ sơ đăng ký.</p>
+                </div>
+              )}
+              {items.length > 0 && (
+                <label className={styles.selection}>
                   <input
+                    ref={selectAll}
                     type="checkbox"
-                    checked={selected.has(item.id)}
+                    checked={allPageSelected}
                     disabled={exporting}
                     onChange={(event) => {
                       const checked = event.target.checked;
                       setSelected((old) => {
                         const next = new Set(old);
-                        if (checked) next.add(item.id);
-                        else next.delete(item.id);
+                        for (const item of items) {
+                          if (checked) next.add(item.id);
+                          else next.delete(item.id);
+                        }
                         return next;
                       });
                     }}
                   />{" "}
-                  Chọn hồ sơ {item.fullName}
+                  Chọn tất cả trên trang này
                 </label>
-                <details>
-                  <summary style={{ cursor: "pointer", fontWeight: 700 }}>
-                    {item.fullName} · {labels[item.kind] ?? item.kind} ·{" "}
-                    {displayDate(item.createdAt)}
-                  </summary>
-                  <dl className={styles.details}>
-                    {Object.entries({
-                      "Mã hồ sơ": item.id,
-                      "Ngày sinh": item.details.birthDate,
-                      "Nơi sinh": item.details.birthplace,
-                      "Giới tính": item.details.gender,
-                      "Loại giấy tờ":
-                        item.details.documentType === "passport"
-                          ? "Hộ chiếu"
-                          : "CCCD",
-                      "Số giấy tờ": item.citizenId,
-                      "Ngày cấp": item.details.identityIssuedDate,
-                      "Nơi cấp": item.details.identityIssuedAt,
-                      "Điện thoại": item.phone,
-                      Email: item.email,
-                      "Số tiền": `${item.amount.toLocaleString("vi-VN")}đ`,
-                      "Nội dung chuyển khoản": item.reference,
-                      "Thanh toán":
-                        item.details.paymentStatus === "PENDING_REVIEW"
-                          ? "Chờ đối soát"
-                          : item.details.paymentStatus,
-                      "Thời điểm xác nhận":
-                        typeof item.details.consentAt === "string"
-                          ? displayDate(item.details.consentAt)
-                          : "",
-                    }).map(([label, value]) => (
-                      <div key={label}>
-                        <dt>{label}</dt>
-                        <dd>{String(value ?? "—")}</dd>
+              )}
+              {items.map((item) => (
+                <div
+                  key={item.id}
+                  className={`${styles.record} ${selected.has(item.id) ? styles.selectedRecord : ""}`}
+                >
+                  <label className={styles.recordSelection}>
+                    <input
+                      type="checkbox"
+                      checked={selected.has(item.id)}
+                      disabled={exporting}
+                      onChange={(event) => {
+                        const checked = event.target.checked;
+                        setSelected((old) => {
+                          const next = new Set(old);
+                          if (checked) next.add(item.id);
+                          else next.delete(item.id);
+                          return next;
+                        });
+                      }}
+                    />{" "}
+                    <span className={styles.srOnly}>
+                      Chọn hồ sơ {item.fullName}
+                    </span>
+                  </label>
+                  <details>
+                    <summary className={styles.recordSummary}>
+                      <span className={styles.applicant}>
+                        <span className={styles.avatar} aria-hidden="true">
+                          {item.fullName
+                            .trim()
+                            .split(/\s+/)
+                            .slice(-2)
+                            .map((part) => part[0])
+                            .join("")}
+                        </span>
+                        <span>
+                          <strong>{item.fullName}</strong>
+                          <span className={styles.contact}>
+                            {item.phone} · {item.email}
+                          </span>
+                        </span>
+                      </span>
+                      <span className={styles.registrationMeta}>
+                        <span className={styles.kindBadge}>
+                          {labels[item.kind] ?? item.kind}
+                        </span>
+                        <time dateTime={item.createdAt}>
+                          {displayDate(item.createdAt)}
+                        </time>
+                      </span>
+                      <span className={styles.paymentMeta}>
+                        <strong>{item.amount.toLocaleString("vi-VN")}đ</strong>
+                        <span className={styles.paymentBadge}>
+                          {item.details.paymentStatus === "PENDING_REVIEW"
+                            ? "Chờ đối soát"
+                            : String(item.details.paymentStatus ?? "—")}
+                        </span>
+                      </span>
+                      <span className={styles.expand}>
+                        <span>Xem hồ sơ</span>
+                        <ChevronDown size={16} />
+                      </span>
+                    </summary>
+                    <div className={styles.recordBody}>
+                      <h3>Thông tin đăng ký</h3>
+                      <dl className={styles.details}>
+                        {Object.entries({
+                          "Mã hồ sơ": item.id,
+                          "Ngày sinh": item.details.birthDate,
+                          "Nơi sinh": item.details.birthplace,
+                          "Giới tính": item.details.gender,
+                          "Loại giấy tờ":
+                            item.details.documentType === "passport"
+                              ? "Hộ chiếu"
+                              : "CCCD",
+                          "Số giấy tờ": item.citizenId,
+                          "Ngày cấp": item.details.identityIssuedDate,
+                          "Nơi cấp": item.details.identityIssuedAt,
+                          "Điện thoại": item.phone,
+                          Email: item.email,
+                          "Số tiền": `${item.amount.toLocaleString("vi-VN")}đ`,
+                          "Nội dung chuyển khoản": item.reference,
+                          "Thanh toán":
+                            item.details.paymentStatus === "PENDING_REVIEW"
+                              ? "Chờ đối soát"
+                              : item.details.paymentStatus,
+                          "Thời điểm xác nhận":
+                            typeof item.details.consentAt === "string"
+                              ? displayDate(item.details.consentAt)
+                              : "",
+                        }).map(([label, value]) => (
+                          <div key={label}>
+                            <dt>{label}</dt>
+                            <dd>{String(value ?? "—")}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <div className={styles.previews}>
+                        {item.attachments
+                          .filter((file) =>
+                            file.mediaType?.startsWith("image/"),
+                          )
+                          .map((file) => (
+                            <figure key={file.id}>
+                              <a href={filePath(file.id)} download>
+                                <Image
+                                  src={`${filePath(file.id)}?preview=1`}
+                                  alt={`${englishFileLabels[file.field] ?? file.field} của ${item.fullName}`}
+                                  width={210}
+                                  height={180}
+                                  unoptimized
+                                  loading="lazy"
+                                />
+                              </a>
+                              <figcaption>
+                                {englishFileLabels[file.field] ?? file.field}
+                              </figcaption>
+                            </figure>
+                          ))}
                       </div>
-                    ))}
-                  </dl>
-                  <div className={englishStyles.previews}>
-                    {item.attachments
-                      .filter((file) => file.mediaType?.startsWith("image/"))
-                      .map((file) => (
-                        <figure key={file.id}>
-                          <a href={filePath(file.id)} download>
-                            <Image
-                              src={`${filePath(file.id)}?preview=1`}
-                              alt={`${englishFileLabels[file.field] ?? file.field} của ${item.fullName}`}
-                              width={210}
-                              height={180}
-                              unoptimized
-                              loading="lazy"
-                            />
-                          </a>
-                          <figcaption>
-                            {englishFileLabels[file.field] ?? file.field}
-                          </figcaption>
-                        </figure>
-                      ))}
-                  </div>
-                  <ul className={styles.files}>
-                    {item.attachments.map((file) => (
-                      <li key={file.id}>
-                        <a
-                          href={cmsPath(
-                            `/api/admin/english-registrations/file/${file.id}`,
-                          )}
-                          download
-                        >
-                          {file.field === "portrait"
-                            ? "Ảnh thẻ"
-                            : "Minh chứng thanh toán"}
-                          : {file.filename}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
+                      <ul className={styles.files}>
+                        {item.attachments.map((file) => (
+                          <li key={file.id}>
+                            <a
+                              href={cmsPath(
+                                `/api/admin/english-registrations/file/${file.id}`,
+                              )}
+                              download
+                            >
+                              {file.field === "portrait"
+                                ? "Ảnh thẻ"
+                                : "Minh chứng thanh toán"}
+                              : {file.filename}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </details>
+                </div>
+              ))}
+              <div className={styles.pagination}>
+                <span>
+                  {items.length
+                    ? `Hiển thị ${(page - 1) * 30 + 1}–${(page - 1) * 30 + items.length} trong ${total} hồ sơ`
+                    : "0 hồ sơ"}
+                </span>
+                <div>
+                  <button
+                    className={styles.refresh}
+                    disabled={page === 1 || exporting}
+                    onClick={() => setPage((value) => value - 1)}
+                  >
+                    <ChevronLeft size={16} /> Trước
+                  </button>
+                  <button
+                    className={styles.refresh}
+                    disabled={page * 30 >= total || exporting}
+                    onClick={() => setPage((value) => value + 1)}
+                  >
+                    Sau <ChevronRight size={16} />
+                  </button>
+                </div>
               </div>
-            ))}
-            <div className={styles.listActions} style={{ marginTop: 20 }}>
-              <button
-                className={styles.refresh}
-                disabled={page === 1 || exporting}
-                onClick={() => setPage((value) => value - 1)}
-              >
-                Trang trước
-              </button>
-              <button
-                className={styles.refresh}
-                disabled={page * 30 >= total || exporting}
-                onClick={() => setPage((value) => value + 1)}
-              >
-                Trang sau
-              </button>
             </div>
           </>
         )
